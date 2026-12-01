@@ -6,7 +6,7 @@
 <title>Off-beat</title>
 <meta name="description" content="A soundtrack for today's weather and how you feel.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1b2350" id="themeColor">
+<meta name="theme-color" content="#ffffff" id="themeColor">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,217 +14,137 @@
 <meta name="apple-mobile-web-app-title" content="Off-beat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@300;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: quiet, immersive, unhurried; a soundtrack, not a dashboard
-   IDEA: one continuous sky that runs down the page: weather at the top, mood in the middle, music at the bottom
-   PICTURE: a soft glowing orb for today's weather, floating in a gradient that shifts as you choose
-   COLOUR and TYPE: three colour stops (weather, mood, intention) blending on a deep night base; Sora + Atkinson Hyperlegible
-   LAYOUT: one centred column, generous space, no boxes where space will do */
-@property --c1{syntax:'<color>';inherits:true;initial-value:#1b2350}
-@property --c2{syntax:'<color>';inherits:true;initial-value:#2a2f5e}
-@property --c3{syntax:'<color>';inherits:true;initial-value:#3a3466}
-@property --glow{syntax:'<color>';inherits:true;initial-value:#ffcf7a}
-:root{color-scheme:dark;--ink:#f6f4ef;--quiet:rgba(246,244,239,.74);--soft:rgba(255,255,255,.08);--softer:rgba(255,255,255,.05);--edge:rgba(255,255,255,.18);--focus:#ffe3a3}
+/* VOICE: quiet, plain-spoken, a little playful; like a gallery wall label for your morning
+   IDEA: an empty white room with a few soft objects in it: a glowing orb for the weather, a pixel record for the music
+   PICTURE: the orb, its colour drifting from the weather to your mood to what you want from music
+   COLOUR and TYPE: white and near-black, with one soft blurred highlight colour; Helvetica (Inter where it's missing), one main size
+   LAYOUT: one left-aligned column, big plain sentences, lots of air, hairline rules, small links */
+@property --orb{syntax:'<color>';inherits:true;initial-value:#7dff4a}
+@property --hl{syntax:'<color>';inherits:true;initial-value:#5b6bff}
+:root{color-scheme:light;--ink:#0f0f0f;--quiet:#6e6e6e;--line:#e7e7e7;--bg:#fff;--big:clamp(22px,3.1vw,30px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:24px;background:#0c0f24}
-body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
-  --c1:#1b2350;--c2:#2a2f5e;--c3:#3a3466;--glow:#ffcf7a;
-  background:
-    radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 60%),
-    linear-gradient(180deg,var(--c1) 0%,var(--c1) 18%,var(--c2) 52%,var(--c3) 88%,color-mix(in srgb,var(--c3) 70%,#0c0f24) 100%);
-  transition:--c1 1.8s ease,--c2 1.8s ease,--c3 1.8s ease,--glow 1.8s ease}
-h1,h2,h3{font-family:Sora,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
-a{color:var(--ink)}
-:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:12px}
-.wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,20px)}
+html{background:var(--bg);scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.35 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;letter-spacing:-.01em;overflow-x:clip;
+  --orb:#7dff4a;--hl:#5b6bff;transition:--orb 1.6s ease,--hl 1.6s ease}
+h1,h2,h3{font-weight:400;margin:0;line-height:1.08;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 max(5vw,20px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* weather */
-/* drifting bubbles: soft gradient spheres that float across and pop now and then.
-   Bigger and blurrier = closer; smaller and sharper = further away. */
-.bubbles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.bubble{position:absolute;top:0;left:0;width:var(--size);aspect-ratio:1;border-radius:50%;opacity:0;will-change:transform,opacity;
-  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) var(--shine)),
-             radial-gradient(circle at 50% 50%,var(--ca) 0,var(--cb) var(--mid),transparent var(--edge));
-  transform:translate(var(--x0),var(--y0));animation:drift var(--dur) linear infinite;animation-delay:var(--delay)}
-.bubble::after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid var(--ca);opacity:0;animation:popring var(--dur) linear infinite;animation-delay:var(--delay)}
-@keyframes drift{
-  0%{transform:translate(var(--x0),var(--y0)) scale(.85);opacity:0}
-  8%{opacity:var(--o)}
-  50%{transform:translate(var(--xm),var(--ym)) scale(1)}
-  88%{transform:translate(var(--x1),var(--y1)) scale(1);opacity:var(--o)}
-  93%{transform:translate(var(--x1),var(--y1)) scale(1.3);opacity:var(--o2)}
-  97%,100%{transform:translate(var(--x1),var(--y1)) scale(1.75);opacity:0}}
-@keyframes popring{0%,88%{opacity:0;transform:scale(.8)}91%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
-@media(prefers-reduced-motion:reduce){.bubble{opacity:var(--o)}.bubble::after{display:none}}
-.sky,main,footer{position:relative;z-index:1}
-.sky{position:relative;padding:22px 0 8px}
-@media(display-mode:standalone){.sky{padding-top:max(22px,env(safe-area-inset-top))}}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;flex-wrap:wrap}
-.brand{font:800 clamp(52px,15vw,104px)/.9 Sora,system-ui,sans-serif;letter-spacing:-.045em;margin:0;text-wrap:nowrap}
-.brand span{color:var(--glow);transition:color 1.8s}
-.today{font-size:14.5px;color:var(--quiet);padding-bottom:.6em}
-.hero{position:relative;display:grid;justify-items:center;text-align:center;padding:clamp(24px,6vh,64px) 0 clamp(28px,6vh,56px)}
-.art{position:absolute;top:clamp(8px,4vh,36px);left:50%;width:min(340px,80vw);aspect-ratio:1;transform:translateX(-50%);pointer-events:none;z-index:0}
-.art svg{width:100%;height:100%;overflow:visible}
-.hero>div:first-child{position:relative;z-index:1;display:grid;justify-items:center}
-.place{font-size:15px;color:var(--quiet);display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
-.temp{font:300 clamp(84px,22vw,148px)/.95 Sora,sans-serif;letter-spacing:-.04em;margin:10px 0 6px}
-.line{font:500 clamp(19px,3.4vw,23px)/1.3 Sora,sans-serif;margin:0}
-.meta{font-size:15px;color:var(--quiet);margin:8px 0 0}
-.linkbtn{background:none;border:0;color:var(--quiet);font:inherit;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px;min-height:44px}
-.note{background:var(--softer);border-radius:14px;padding:10px 14px;margin-top:16px;font-size:15px;color:var(--quiet);max-width:460px}
-.solid{font:700 16px/1 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#141633;cursor:pointer}
-.retry{margin-top:18px;display:grid;justify-items:center}
-.howto{margin:0 0 16px;padding:14px 16px 14px 36px;background:var(--softer);border-radius:16px;font-size:15px;text-align:left;max-width:480px}
-.howto li{margin:3px 0}
-.noloc .temp{display:none}.noloc .art{opacity:.35}
-.noloc .line{margin-top:12px}
+/* soft highlight behind words, like a marker made of light */
+.mark,.chip,.intent b,.play,.line{position:relative;isolation:isolate}
+.mark::before,.chip::before,.intent b::before,.play::before,.line::before{content:"";position:absolute;inset:8% -6px;border-radius:40%;background:var(--hl);filter:blur(10px);z-index:-1;opacity:0;transition:opacity .5s}
+.mark::before,.line::before{opacity:.75}
+
+/* header */
+.sky{padding:22px 0 0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.brand{font-size:15px;font-weight:500;letter-spacing:.02em;text-transform:uppercase}
+.today{color:var(--quiet)}
+.intro{font-size:var(--big);line-height:1.1;letter-spacing:-.02em;margin:28px 0 0;max-width:22em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:8px 24px;padding:clamp(28px,6vh,64px) 0 clamp(16px,4vh,40px)}
+.place{font-size:15px;color:var(--quiet);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.temp{display:none}
+.line{display:inline-block;font-size:var(--big);line-height:1.1;margin:6px 0 0}
+.meta{font-size:15px;color:var(--quiet);margin:10px 0 0}
+.linkbtn{background:none;border:0;color:var(--quiet);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 0;min-height:44px}
+.note{font-size:15px;color:var(--quiet);margin-top:14px;max-width:30em}
+.retry{margin-top:16px}
+.howto{margin:0 0 12px;padding-left:20px;font-size:15px;color:var(--ink);max-width:32em}
+.howto li{margin:4px 0}
+.solid{font:inherit;font-size:var(--big);background:none;border:0;padding:6px 0;min-height:48px;color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;cursor:pointer}
+.noloc .line::before{opacity:0}
+
+/* the weather orb */
+.art{justify-self:center;width:min(300px,70vw);aspect-ratio:1;pointer-events:none}
+.orb{width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--orb) 35%,#fffbe0) 0,var(--orb) 30%,color-mix(in srgb,var(--orb) 45%,transparent) 50%,transparent 68%);
+  animation:float 10s ease-in-out infinite alternate}
+.noloc .orb{--orb:#cfcfcf}
+@keyframes float{from{transform:translate(-6px,4px) scale(.97)}to{transform:translate(8px,-8px) scale(1.03)}}
 
 /* steps */
-main.wrap{padding-top:clamp(16px,4vh,40px);padding-bottom:8px}
-.sleepstep{margin-bottom:clamp(36px,6vh,56px)}
-.sleepstep h2{font-size:clamp(20px,3.6vw,24px)}
-.step{margin:0 0 clamp(44px,8vh,72px)}
-.step h2{font-size:clamp(22px,4vw,28px);margin-bottom:6px}
-.step p.hint{margin:0 0 18px;color:var(--quiet);font-size:15.5px}
-.moodsearch{margin:0 0 16px}
-.moodsearch input{width:100%;font:inherit;font-size:17px;padding:12px 18px;min-height:52px;border-radius:999px;border:1px solid var(--edge);background:var(--softer);color:var(--ink)}
-.moodsearch input::placeholder{color:rgba(246,244,239,.55)}
-.moodsearch input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.match{margin:8px 0 0 18px;min-height:1.5em;color:var(--quiet);font-size:15px}
-.match b{color:var(--ink)}
-.support{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid var(--edge)}
+main.wrap{padding-top:8px;padding-bottom:8px}
+.step{margin:0 0 clamp(48px,9vh,88px)}
+.step h2{font-size:var(--big)}
+.step p.hint{margin:8px 0 14px;color:var(--quiet);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:2px 14px;margin-left:-6px}
+.chip{font:inherit;font-size:var(--big);letter-spacing:-.02em;background:none;border:0;padding:6px;min-height:48px;color:var(--ink);cursor:pointer}
+.chip:hover::before{opacity:.25}
+.chip[aria-pressed=true]::before{opacity:.85}
+.moodsearch{margin:0 0 14px}
+.moodsearch input{width:100%;max-width:520px;font:inherit;font-size:20px;padding:8px 0;min-height:48px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+.moodsearch input::placeholder{color:#9a9a9a}
+.moodsearch input:focus-visible{outline:none;border-bottom-width:2px}
+.match{margin:8px 0 0;min-height:1.4em;color:var(--quiet);font-size:15px}
+.match b{color:var(--ink);font-weight:500}
+.support{margin:0 0 16px;padding:14px 0 14px 16px;border-left:3px solid var(--ink);font-size:17px;max-width:34em}
 .support p{margin:0 0 8px}.support p:last-child{margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{font:600 16px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
-.chip:hover{background:var(--soft)}
-.chip[aria-pressed=true]{background:var(--ink);color:#141633;border-color:var(--ink)}
-.intents{display:grid;gap:2px;border-radius:20px;overflow:hidden}
-.intent{text-align:left;font:inherit;padding:16px 20px;min-height:72px;border:0;background:var(--softer);color:var(--ink);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;transition:background .3s}
-.intent:hover{background:var(--soft)}
-.intent b{font:600 17px/1.3 Sora,sans-serif}
-.intent span{grid-column:1;font-size:14.5px;color:var(--quiet)}
-.intent::after{content:"";grid-row:1/span 2;grid-column:2;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--edge);transition:all .3s}
-.intent[aria-pressed=true]{background:rgba(255,255,255,.14)}
-.intent[aria-pressed=true]::after{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--c3) 80%,#000)}
-details.taste{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:2px 0}
-details.taste summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700;list-style:none}
+.intents{display:grid;border-bottom:1px solid var(--line)}
+.intent{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:16px 0;color:var(--ink);cursor:pointer}
+.intent b{display:inline-block;font-weight:400;font-size:var(--big);letter-spacing:-.02em}
+.intent span{display:block;font-size:15px;color:var(--quiet);margin-top:4px}
+.intent:hover b::before{opacity:.25}
+.intent[aria-pressed=true] b::before{opacity:.85}
+details.taste{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+details.taste summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-size:17px;list-style:none}
 details.taste summary::-webkit-details-marker{display:none}
-details.taste summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400;color:var(--quiet)}
+details.taste summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--quiet)}
 details.taste[open] summary::after{content:"–"}
-details.taste .chips{padding:4px 0 18px}
+details.taste .chip{font-size:20px;min-height:44px}
+details.taste .chips{padding:0 0 14px}
 
 /* music */
-.results h2{font-size:clamp(24px,4.4vw,32px)}
-.why{color:var(--quiet);margin:6px 0 20px}
-.cards{display:grid;gap:12px}
-.card{background:rgba(255,255,255,.07);border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:start;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.disc{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(20,22,51,.9) 0 9%,transparent 10%),conic-gradient(from 30deg,var(--c1),var(--c2),var(--c1));box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.card h3{font-size:18px}
-.card p{margin:4px 0 12px;color:var(--quiet);font-size:15.5px}
-.open{display:flex;gap:8px;flex-wrap:wrap}
-.open a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:background .3s}
-.open a:hover{background:var(--soft)}
-.from{display:block;font-size:13.5px;margin-top:4px;opacity:.85}
-.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--ink);color:#141633;font:700 15px/1 "Atkinson Hyperlegible",sans-serif;cursor:pointer}
-.play::before{content:"";width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
-.play[aria-expanded=true]::before{width:10px;height:12px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor}
-.player:empty{display:none}
+.results{position:relative}
+.results h2{font-size:var(--big);max-width:12em;padding-right:calc(min(150px,30vw) + 12px)}
+.results .why{padding-right:calc(min(150px,30vw) + 12px)}
+.pix{position:absolute;right:0;top:-24px;width:min(150px,30vw);aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
+.why{color:var(--quiet);margin:8px 0 20px;font-size:15px;max-width:30em}
+.cards{display:grid;border-bottom:1px solid var(--line)}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:start;padding:22px 0;border-top:1px solid var(--line)}
+.disc{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,var(--c1) 0,var(--c2) 40%,color-mix(in srgb,var(--c2) 30%,transparent) 58%,transparent 70%)}
+.card h3{font-size:var(--big)}
+.card p{margin:6px 0 12px;color:var(--quiet);font-size:15px}
+.from{display:block;font-size:13.5px;margin-top:4px}
+.open{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center}
+.open a{font-size:15px;color:var(--quiet);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+.play{font:inherit;font-size:20px;background:none;border:0;padding:6px 4px;min-height:44px;color:var(--ink);cursor:pointer}
+.play::before{opacity:.6}
+.play:hover::before,.play[aria-expanded=true]::before{opacity:.9}
 .player{margin-top:12px}
-.player iframe{display:block;width:100%;height:152px;border:0;border-radius:14px;background:rgba(0,0,0,.25)}
-.player p{margin:6px 2px 0;font-size:13px;color:var(--quiet)}
-.card{grid-template-columns:60px minmax(0,1fr)}
-@media(max-width:420px){.card{grid-template-columns:minmax(0,1fr)}.disc{display:none}}
-.empty{padding:20px;border-radius:20px;background:var(--softer);color:var(--quiet)}
+.player:empty{display:none}
+.player iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}
+.player p{margin:6px 0 0;font-size:13px;color:var(--quiet)}
+.empty{padding:18px 0;color:var(--quiet);border-top:1px solid var(--line)}
 
-footer{margin-top:8px;padding:24px max(5vw,20px) 40px;color:var(--quiet);font-size:14px;max-width:720px;margin-left:auto;margin-right:auto}
-@media(display-mode:standalone){footer{padding-bottom:max(40px,env(safe-area-inset-bottom))}}
+footer{padding:24px max(5vw,20px) 40px;color:var(--quiet);font-size:14px;max-width:820px;margin:0 auto}
+@media(display-mode:standalone){.sky{padding-top:max(22px,env(safe-area-inset-top))}footer{padding-bottom:max(40px,env(safe-area-inset-bottom))}}
 footer p{margin:0 0 6px}
-.install{background:var(--softer);border-radius:18px;padding:16px 18px;margin-bottom:20px;color:var(--ink)}
-.install p{margin:0 0 12px;font-size:15.5px}
+.install{margin-bottom:22px;color:var(--ink)}
+.install p{margin:0 0 6px;font-size:15px}
+.install .solid{font-size:20px}
 
-/* motion: slow, optional */
-.orb{animation:breathe 9s ease-in-out infinite alternate;transform-origin:center}
-.drop{animation:fall 1.8s linear infinite}
-.flake{animation:fall 4s linear infinite}
-@keyframes breathe{to{transform:scale(1.06)}}
-@keyframes fall{from{transform:translateY(-8px);opacity:0}30%{opacity:.7}to{transform:translateY(40px);opacity:0}}
-
-/* ---------- Glitch theme ----------
-   VOICE: loud and electric, like a corrupted VHS of a neon night; still calm enough to read
-   IDEA: a signal breaking up: torn horizontal bands, pixel checkers, barcode streaks, RGB split
-   COLOUR: electric blue, hot magenta, coral, acid lime, a touch of yellow on deep violet
-   Motion is slow and occasional (no rapid flashing), and stops with reduced motion. */
-:root{--neon-blue:#3a1cff;--neon-pink:#ff2bd6;--neon-coral:#ff4a5c;--neon-lime:#b6ff3b;--neon-cyan:#3bf0ff;--neon-yellow:#ffe34d;
-  --panel:rgba(14,6,48,.62);--edge:rgba(255,255,255,.22)}
-html{background:#12053a}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.16;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-
-.glitch{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.glitch::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
-.band{position:absolute;left:-6%;right:-6%;top:var(--t);height:var(--h);opacity:var(--o,.5);mix-blend-mode:screen;
-  background:
-    repeating-conic-gradient(rgba(255,255,255,.22) 0 25%,transparent 0 50%) 0 0/8px 8px,
-    linear-gradient(90deg,var(--a) 0 var(--s1),transparent var(--s1) var(--s2),var(--b) var(--s2) var(--s3),transparent var(--s3) var(--s4),var(--a) var(--s4) 100%);
-  transform:translateX(0);animation:tear var(--dur,9s) steps(1) infinite;animation-delay:var(--d,0s)}
-.band.b1{--t:7%;--h:46px;--a:var(--neon-pink);--b:var(--neon-cyan);--s1:22%;--s2:40%;--s3:52%;--s4:84%;--o:.38;--dur:8s}
-.band.b2{--t:23%;--h:14px;--a:var(--neon-lime);--b:var(--neon-blue);--s1:8%;--s2:30%;--s3:44%;--s4:96%;--o:.3;--dur:11s;--d:-3s}
-.band.b3{--t:41%;--h:70px;--a:var(--neon-blue);--b:var(--neon-coral);--s1:14%;--s2:18%;--s3:46%;--s4:70%;--o:.42;--dur:13s;--d:-6s}
-.band.b4{--t:58%;--h:22px;--a:var(--neon-yellow);--b:var(--neon-pink);--s1:4%;--s2:62%;--s3:70%;--s4:92%;--o:.28;--dur:10s;--d:-2s}
-.band.b5{--t:74%;--h:54px;--a:var(--neon-coral);--b:var(--neon-lime);--s1:30%;--s2:34%;--s3:58%;--s4:88%;--o:.36;--dur:12s;--d:-8s}
-.band.b6{--t:90%;--h:18px;--a:var(--neon-cyan);--b:var(--neon-pink);--s1:12%;--s2:48%;--s3:56%;--s4:76%;--o:.3;--dur:9s;--d:-4s}
-.bars{position:absolute;left:0;right:0;height:18px;opacity:.55;mix-blend-mode:screen;
-  background:repeating-linear-gradient(90deg,var(--neon-blue) 0 3px,transparent 3px 5px,var(--neon-pink) 5px 6px,transparent 6px 11px,var(--neon-cyan) 11px 12px,transparent 12px 19px,var(--neon-blue) 19px 23px,transparent 23px 26px)}
-.bars.top{top:0}.bars.bottom{bottom:0;transform:scaleX(-1)}
-@keyframes tear{0%,86%{transform:translateX(0)}88%{transform:translateX(-3.5%)}91%{transform:translateX(2.5%)}94%,100%{transform:translateX(0)}}
-
-/* glitched title: RGB split + an occasional sliced jolt */
-.brand{position:relative;text-shadow:-3px 0 var(--neon-pink),3px 0 var(--neon-cyan)}
-.brand span{color:var(--neon-lime)}
-.brand::before,.brand::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;opacity:0}
-.brand::before{color:var(--neon-pink);animation:slice 6s steps(1) infinite}
-.brand::after{color:var(--neon-cyan);animation:slice 6s steps(1) infinite -3s}
-@keyframes slice{0%,90%{opacity:0;transform:none;clip-path:inset(0)}91%{opacity:.9;transform:translateX(-6px);clip-path:inset(12% 0 58% 0)}93%{opacity:.9;transform:translateX(7px);clip-path:inset(54% 0 18% 0)}95%{opacity:.8;transform:translateX(-3px);clip-path:inset(30% 0 44% 0)}97%,100%{opacity:0;transform:none;clip-path:inset(0)}}
-.temp{text-shadow:-2px 0 rgba(255,43,214,.7),2px 0 rgba(59,240,255,.7)}
-
-
-/* readable panels over the noise */
-.sky .hero>div:first-child{background:radial-gradient(closest-side,rgba(14,6,48,.55),transparent);padding:10px 24px;border-radius:28px}
-.note,.howto,.support,.install,.empty{background:var(--panel);border:1px solid var(--edge);border-radius:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.moodsearch input{background:var(--panel);border-radius:6px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.chip{border-radius:4px;background:rgba(14,6,48,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.chip[aria-pressed=true]{background:var(--neon-lime);border-color:var(--neon-lime);color:#12053a;box-shadow:3px 3px 0 var(--neon-pink)}
-.intents{border-radius:6px;gap:3px}
-.intent{background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.intent[aria-pressed=true]{background:rgba(58,28,255,.55);box-shadow:inset 4px 0 0 var(--neon-lime)}
-.intent[aria-pressed=true]::after{background:var(--neon-lime);border-color:var(--neon-lime)}
-.card{background:var(--panel);border:1px solid var(--edge);border-radius:6px;box-shadow:5px 5px 0 rgba(255,43,214,.55),-3px -3px 0 rgba(59,240,255,.35)}
-.disc{box-shadow:3px 0 0 var(--neon-pink),-3px 0 0 var(--neon-cyan)}
-.open a{border-radius:4px;background:rgba(14,6,48,.4)}
-.play{border-radius:4px;background:var(--neon-lime);color:#12053a;box-shadow:3px 3px 0 var(--neon-pink)}
-.solid{border-radius:4px;background:var(--neon-lime);color:#12053a;box-shadow:3px 3px 0 var(--neon-pink)}
-.player iframe{border-radius:6px}
-details.taste{border-color:var(--edge)}
-.step h2,.results h2{text-shadow:-2px 0 rgba(255,43,214,.55),2px 0 rgba(59,240,255,.55)}
-:focus-visible{outline-color:var(--neon-yellow)}
-@media(prefers-reduced-motion:reduce){.brand::before,.brand::after{display:none}}
-
+@media(max-width:640px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .art{justify-self:end;width:62vw;margin-top:-4px}
+  .card{grid-template-columns:minmax(0,1fr)}.disc{display:none}
+  .pix{top:-8px;width:26vw}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="glitch" aria-hidden="true"><i class="band b1"></i><i class="band b2"></i><i class="band b3"></i><i class="band b4"></i><i class="band b5"></i><i class="band b6"></i><i class="bars top"></i><i class="bars bottom"></i></div>
-<div class="bubbles" id="bubbles" aria-hidden="true"></div>
 <header class="sky" id="sky">
   <div class="wrap">
     <div class="top">
-      <h1 class="brand" data-text="Off-beat">Off<span>-</span>beat</h1>
+      <h1 class="brand">Off-beat</h1>
       <div class="today" id="today"></div>
     </div>
+    <p class="intro">Off-beat turns today's weather and how you feel into a soundtrack. <span class="mark">Look at the sky</span>, say how you are, then press play.</p>
     <div class="hero">
       <div aria-live="polite">
         <div class="place"><span id="place">Finding your weather…</span><button class="linkbtn" id="refresh" type="button" hidden>Update location</button></div>
@@ -279,6 +199,7 @@ details.taste{border-color:var(--edge)}
   </section>
 
   <section class="step results" aria-labelledby="h-results" id="results">
+    <canvas class="pix" id="pix" width="16" height="16" aria-hidden="true"></canvas>
     <h2 id="h-results">Your soundtrack for today</h2>
     <p class="why" id="why" aria-live="polite"></p>
     <div class="cards" id="cards"></div>
@@ -363,25 +284,24 @@ const PLAYLISTS = [
 ];
 
 const WEATHER = {
-  clear:{word:'Clear', line:'Clear skies',     c:'#2a14c4', glow:'#ffe34d'},
-  cloud:{word:'Cloudy',line:'Grey and cloudy', c:'#3b1d8e', glow:'#b6ff3b'},
-  fog:  {word:'Foggy', line:'Misty and murky', c:'#45237f', glow:'#ffb3f0'},
-  rain: {word:'Rainy', line:'Damp and drizzly',c:'#1f18a6', glow:'#3bf0ff'},
-  snow: {word:'Snowy', line:'Cold, with snow', c:'#3433c4', glow:'#e6f9ff'},
-  storm:{word:'Stormy',line:'Wild and stormy', c:'#2a0a60', glow:'#ff2bd6'}
+  clear:{word:'Clear', line:'Clear skies',     glow:'#ffd84a'},
+  cloud:{word:'Cloudy',line:'Grey and cloudy', glow:'#b8c4dc'},
+  fog:  {word:'Foggy', line:'Misty and murky', glow:'#d6d2cc'},
+  rain: {word:'Rainy', line:'Damp and drizzly',glow:'#5aa8ff'},
+  snow: {word:'Snowy', line:'Cold, with snow', glow:'#c9e6ff'},
+  storm:{word:'Stormy',line:'Wild and stormy', glow:'#a98bff'}
 };
-const NIGHT = {c:'#150642', glow:'#ff7ae8'};
-/* The page's gradient: top follows the weather, middle the mood, bottom the intention (neon, dark enough for white text). */
-const MOOD_COLOUR = {Tired:'#5b1aa0', Flat:'#2e2cb5', Calm:'#0b5c7c', Restless:'#a8124e', Fine:'#b0421c'};
-const INTENT_COLOUR = {lift:'#b8157a', active:'#ad1340', reflect:'#2a12a0'};
+const NIGHT = {glow:'#8f96ff'};
+/* The orb and the highlights start in the weather's colour, then follow your mood, then your intention. */
+const MOOD_COLOUR = {Tired:'#b7a3ff', Flat:'#9cc3ff', Calm:'#6fe8c8', Restless:'#ff7e9c', Fine:'#ffc94a'};
+const INTENT_COLOUR = {lift:'#ff8fd0', active:'#7dff4a', reflect:'#8aa2ff'};
 function applyPalette(){
   const wx = state.wx;
-  const top = wx ? (wx.dark ? NIGHT : WEATHER[wx.kind]) : {c:'#1b2350', glow:'#ffcf7a'};
-  const mid = state.mood ? MOOD_COLOUR[state.mood] : top.c;
-  const low = state.intent ? (INTENT_COLOUR[state.intent] || mid) : mid;
-  const b = document.body.style;
-  b.setProperty('--c1', top.c); b.setProperty('--c2', mid); b.setProperty('--c3', low); b.setProperty('--glow', top.glow);
-  const m = document.getElementById('themeColor'); if (m) m.setAttribute('content', top.c);
+  let c = wx ? (wx.dark ? NIGHT.glow : WEATHER[wx.kind].glow) : '#7dff4a';
+  if (state.mood) c = MOOD_COLOUR[state.mood];
+  if (state.intent && INTENT_COLOUR[state.intent]) c = INTENT_COLOUR[state.intent];
+  document.body.style.setProperty('--orb', c);
+  document.body.style.setProperty('--hl', c);
 }
 
 /* ---------- State (remembered on this device only) ---------- */
@@ -439,18 +359,7 @@ function spotifyUrl(p, genres){ return p.sp ? 'https://open.spotify.com/playlist
 function appleUrl(p, genres){ return p.apple || 'https://music.apple.com/search?term=' + encodeURIComponent(searchTerm(p, genres)); }
 
 /* ---------- Sky picture ---------- */
-function drawArt(kind, dark){
-  const glow = dark ? NIGHT.glow : WEATHER[kind].glow;
-  const veiled = kind !== 'clear';
-  return `<svg viewBox="0 0 320 320" role="presentation">
-    <defs>
-      <radialGradient id="orbG" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="${glow}" stop-opacity=".95"/><stop offset=".55" stop-color="${glow}" stop-opacity=".35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
-      <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${veiled ? 14 : 6}"/></filter>
-    </defs>
-    <g class="orb"><circle cx="160" cy="150" r="130" fill="url(#orbG)" opacity="${veiled ? .45 : .7}"/>
-    <circle cx="160" cy="150" r="${dark ? 34 : 42}" fill="${glow}" opacity="${veiled ? .35 : .85}" filter="url(#soft)"/></g>
-    ${veiled ? `<ellipse cx="150" cy="182" rx="118" ry="30" fill="#ffffff" opacity=".07" filter="url(#soft)"/>` : ''}</svg>`;
-}
+function drawArt(){ return '<div class="orb"></div>'; }
 
 /* ---------- Render ---------- */
 function renderToday(){
@@ -472,7 +381,7 @@ function renderWeather(){
   if (wx.hi != null) bits.push(`High ${Math.round(wx.hi)}°, low ${Math.round(wx.lo)}°`);
   if (wx.sunrise) bits.push(`Light from ${wx.sunrise} to ${wx.sunset}`);
   $('meta').textContent = bits.join(' · ');
-  $('art').innerHTML = drawArt(wx.kind, wx.dark);
+  $('art').innerHTML = drawArt();
   if (wx.sample){ $('note').hidden = false; $('note').textContent = navigator.onLine === false ? 'You\'re offline, so this is a sample forecast. Your music choices still work.' : 'Live weather isn\'t reachable here, so this is a sample forecast.'; }
   else $('note').hidden = true;
 }
@@ -577,7 +486,7 @@ function showLocationState(kind){
   $('place').textContent = W.place;
   $('line').textContent = W.line;
   $('meta').textContent = 'You can still choose music below.';
-  $('art').innerHTML = drawArt('cloud', false);
+  $('art').innerHTML = drawArt();
   $('note').hidden = true;
   $('refresh').hidden = true;
   $('retry').textContent = W.btn;
@@ -667,26 +576,27 @@ $('moodText').addEventListener('input', () => {
 });
 $('moodText').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('moodText').blur(); } });
 
-/* ---------- Bubbles ---------- */
+/* ---------- Pixel record: a small mosaic disc that shimmers slowly ---------- */
 {
-  const C = ['#ff2bd6','#3bf0ff','#b6ff3b','#3a1cff','#ff4a5c','#ffe34d','#9b5cff'];
-  const B = [ /* size px, nearness 0 (far) to 1 (close), start x vw, start y vh, travel x vw, travel y vh, seconds */
-    [260, .95, -30, 70, 120, -40, 46], [90, .2, 10, 95, 70, -60, 38], [180, .7, 60, 110, -80, -55, 52],
-    [60, .1, 80, 30, -60, 40, 34], [340, 1, 20, 120, 90, -70, 64], [120, .4, -20, 20, 110, 35, 42],
-    [70, .15, 40, 60, 40, -50, 30], [220, .8, 100, 50, -120, -20, 58], [100, .3, 5, 45, 80, 30, 36]];
-  $('bubbles').innerHTML = B.map(([size, near, x, y, dx, dy, dur], i) => {
-    const ca = C[i % C.length], cb = C[(i + 3) % C.length];
-    const o = 0.72 - near * 0.24, wave = (i % 2 ? 1 : -1) * (6 + i);
-    const st = [
-      `--size:${Math.round(size * 1.8)}px`,   /* bubbles drawn at 1.8x their base size */ `--ca:${ca}`, `--cb:${cb}99`,
-      `--mid:${Math.round(38 + near * 8)}%`, `--edge:${Math.round(58 + near * 14)}%`, `--shine:${Math.round(22 - near * 8)}%`,
-      `--o:${o.toFixed(2)}`, `--o2:${(o * 0.7).toFixed(2)}`,
-      `--x0:${x}vw`, `--y0:${y}vh`, `--xm:${x + dx / 2}vw`, `--ym:${y + dy / 2 + wave}vh`, `--x1:${x + dx}vw`, `--y1:${y + dy}vh`,
-      `--dur:${dur}s`, `--delay:${-(i * 7.3 % dur).toFixed(1)}s`,
-      `filter:blur(${(near * 10).toFixed(1)}px)`
-    ].join(';');
-    return `<span class="bubble" style="${st}"></span>`;
-  }).join('');
+  const cv = $('pix'), g = cv.getContext && cv.getContext('2d');
+  if (g){
+    const N = 16, cells = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){
+      const dx = x - 7.5, dy = y - 7.5, r = Math.sqrt(dx * dx + dy * dy);
+      if (r <= 7.6 && r >= 1.4) cells.push([x, y]);
+    }
+    const shade = () => { const v = 70 + Math.floor(Math.random() * 170); return `rgb(${v},${v},${v + 8})`; };
+    g.clearRect(0, 0, N, N);
+    for (const [x, y] of cells){ g.fillStyle = shade(); g.fillRect(x, y, 1, 1); }
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still) setInterval(() => {
+      for (let k = 0; k < 10; k++){
+        const [x, y] = cells[Math.floor(Math.random() * cells.length)];
+        g.fillStyle = Math.random() < 0.08 ? getComputedStyle(document.body).getPropertyValue('--hl') || '#7dff4a' : shade();
+        g.fillRect(x, y, 1, 1);
+      }
+    }, 450);
+  }
 }
 
 /* ---------- Install as an app ---------- */
