@@ -6,7 +6,7 @@
 <title>Off-beat</title>
 <meta name="description" content="A soundtrack for today's weather and how you feel.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff" id="themeColor">
+<meta name="theme-color" content="#0b0b0c" id="themeColor">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
    LAYOUT: one left-aligned column, big plain sentences, lots of air, hairline rules, small links */
 @property --orb{syntax:'<color>';inherits:true;initial-value:#7dff4a}
 @property --hl{syntax:'<color>';inherits:true;initial-value:#5b6bff}
-:root{color-scheme:light;--ink:#0f0f0f;--quiet:#6e6e6e;--line:#e7e7e7;--bg:#fff;--big:clamp(22px,3.1vw,30px)}
+:root{color-scheme:dark;--ink:#f2f1ee;--quiet:#9b9b9b;--line:#262626;--bg:#0b0b0c;--big:clamp(22px,3.1vw,30px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg);scroll-padding-top:24px}
@@ -38,7 +38,7 @@ a{color:inherit}
 /* soft highlight behind words, like a marker made of light */
 .mark,.chip,.intent b,.play,.line{position:relative;isolation:isolate}
 .mark::before,.chip::before,.intent b::before,.play::before,.line::before{content:"";position:absolute;inset:8% -6px;border-radius:40%;background:var(--hl);filter:blur(10px);z-index:-1;opacity:0;transition:opacity .5s}
-.mark::before,.line::before{opacity:.75}
+.mark::before,.line::before{opacity:.5}
 
 /* header */
 .sky{padding:22px 0 0}
@@ -64,7 +64,7 @@ a{color:inherit}
 .orb{width:100%;height:100%;border-radius:50%;
   background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--orb) 35%,#fffbe0) 0,var(--orb) 30%,color-mix(in srgb,var(--orb) 45%,transparent) 50%,transparent 68%);
   animation:float 10s ease-in-out infinite alternate}
-.noloc .orb{--orb:#cfcfcf}
+.noloc .orb{--orb:#5a5a5a}
 @keyframes float{from{transform:translate(-6px,4px) scale(.97)}to{transform:translate(8px,-8px) scale(1.03)}}
 
 /* steps */
@@ -74,11 +74,11 @@ main.wrap{padding-top:8px;padding-bottom:8px}
 .step p.hint{margin:8px 0 14px;color:var(--quiet);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:2px 14px;margin-left:-6px}
 .chip{font:inherit;font-size:var(--big);letter-spacing:-.02em;background:none;border:0;padding:6px;min-height:48px;color:var(--ink);cursor:pointer}
-.chip:hover::before{opacity:.25}
-.chip[aria-pressed=true]::before{opacity:.85}
+.chip:hover::before{opacity:.18}
+.chip[aria-pressed=true]::before{opacity:.55}
 .moodsearch{margin:0 0 14px}
 .moodsearch input{width:100%;max-width:520px;font:inherit;font-size:20px;padding:8px 0;min-height:48px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
-.moodsearch input::placeholder{color:#9a9a9a}
+.moodsearch input::placeholder{color:#6f6f6f}
 .moodsearch input:focus-visible{outline:none;border-bottom-width:2px}
 .match{margin:8px 0 0;min-height:1.4em;color:var(--quiet);font-size:15px}
 .match b{color:var(--ink);font-weight:500}
@@ -88,8 +88,8 @@ main.wrap{padding-top:8px;padding-bottom:8px}
 .intent{display:block;width:100%;text-align:left;font:inherit;background:none;border:0;border-top:1px solid var(--line);padding:16px 0;color:var(--ink);cursor:pointer}
 .intent b{display:inline-block;font-weight:400;font-size:var(--big);letter-spacing:-.02em}
 .intent span{display:block;font-size:15px;color:var(--quiet);margin-top:4px}
-.intent:hover b::before{opacity:.25}
-.intent[aria-pressed=true] b::before{opacity:.85}
+.intent:hover b::before{opacity:.18}
+.intent[aria-pressed=true] b::before{opacity:.55}
 details.taste{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 details.taste summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-size:17px;list-style:none}
 details.taste summary::-webkit-details-marker{display:none}
@@ -113,8 +113,8 @@ details.taste .chips{padding:0 0 14px}
 .open{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:center}
 .open a{font-size:15px;color:var(--quiet);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 .play{font:inherit;font-size:20px;background:none;border:0;padding:6px 4px;min-height:44px;color:var(--ink);cursor:pointer}
-.play::before{opacity:.6}
-.play:hover::before,.play[aria-expanded=true]::before{opacity:.9}
+.play::before{opacity:.4}
+.play:hover::before,.play[aria-expanded=true]::before{opacity:.6}
 .player{margin-top:12px}
 .player:empty{display:none}
 .player iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}
@@ -585,7 +585,7 @@ $('moodText').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.p
       const dx = x - 7.5, dy = y - 7.5, r = Math.sqrt(dx * dx + dy * dy);
       if (r <= 7.6 && r >= 1.4) cells.push([x, y]);
     }
-    const shade = () => { const v = 70 + Math.floor(Math.random() * 170); return `rgb(${v},${v},${v + 8})`; };
+    const shade = () => { const v = 40 + Math.floor(Math.random() * 190); return `rgb(${v},${v},${Math.min(255, v + 8)})`; };
     g.clearRect(0, 0, N, N);
     for (const [x, y] of cells){ g.fillStyle = shade(); g.fillRect(x, y, 1, 1); }
     const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
