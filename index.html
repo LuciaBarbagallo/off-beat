@@ -6,7 +6,7 @@
 <title>Off-beat</title>
 <meta name="description" content="A soundtrack for today's weather and how you feel.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1b2350">
+<meta name="theme-color" content="#1b2350" id="themeColor">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,101 +16,113 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, calm, a friend on a dark morning; never clinical
-   IDEA: a dawn sky that changes with the forecast, with a soundtrack card pinned beneath
-   PICTURE: the sky band itself - sun, cloud, rain, snow or fog drawn for today's weather
-   COLOUR and TYPE: night indigo, dawn amber, rain blue; Sora for headings, Atkinson Hyperlegible for reading
-   LAYOUT: sky + forecast first, then three short choices, then playlists; one calm column, wider on desktop */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f4f1ec,#0f1226);--card:light-dark(#ffffff,#1a1e3a);--ink:light-dark(#1b1d2e,#f2f0ea);
-  --quiet:light-dark(#54576b,#b8bad0);--line:light-dark(#d9d5cc,#33385f);
-  --amber:light-dark(#b45309,#ffb547);--amberSoft:light-dark(#fdebd3,#3a2f22);
-  --rain:light-dark(#1d5fa8,#8cc4ff);--focus:light-dark(#1d5fa8,#ffd27a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: quiet, immersive, unhurried; a soundtrack, not a dashboard
+   IDEA: one continuous sky that runs down the page: weather at the top, mood in the middle, music at the bottom
+   PICTURE: a soft glowing orb for today's weather, floating in a gradient that shifts as you choose
+   COLOUR and TYPE: three colour stops (weather, mood, intention) blending on a deep night base; Sora + Atkinson Hyperlegible
+   LAYOUT: one centred column, generous space, no boxes where space will do */
+@property --c1{syntax:'<color>';inherits:true;initial-value:#1b2350}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#2a2f5e}
+@property --c3{syntax:'<color>';inherits:true;initial-value:#3a3466}
+@property --glow{syntax:'<color>';inherits:true;initial-value:#ffcf7a}
+:root{color-scheme:dark;--ink:#f6f4ef;--quiet:rgba(246,244,239,.74);--soft:rgba(255,255,255,.08);--softer:rgba(255,255,255,.05);--edge:rgba(255,255,255,.18);--focus:#ffe3a3}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
-a{color:var(--rain)}
-:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:10px}
-.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px;background:#0c0f24}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
+  --c1:#1b2350;--c2:#2a2f5e;--c3:#3a3466;--glow:#ffcf7a;
+  background:
+    radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 60%),
+    linear-gradient(180deg,var(--c1) 0%,var(--c1) 18%,var(--c2) 52%,var(--c3) 88%,color-mix(in srgb,var(--c3) 70%,#0c0f24) 100%);
+  transition:--c1 1.8s ease,--c2 1.8s ease,--c3 1.8s ease,--glow 1.8s ease}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:12px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,20px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* sky */
-.sky{position:relative;color:#fff;padding:20px 0 28px;background:var(--sky,linear-gradient(180deg,#1b2350,#3b3f78 60%,#c9805a));transition:background .8s}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font:700 22px/1 Sora,sans-serif;letter-spacing:-.01em}
-.brand span{color:#ffcf7a}
-.today{font-size:15px;opacity:.9}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:center;margin-top:18px}
-.place{font-size:16px;opacity:.92;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.temp{font:700 clamp(56px,13vw,96px)/1 Sora,sans-serif;margin:6px 0 4px}
-.line{font-size:clamp(19px,3.2vw,24px);font-weight:700;margin:0}
-.meta{font-size:15px;opacity:.9;margin:6px 0 0}
-.art{width:100%;max-width:300px;aspect-ratio:1;justify-self:end}
+/* weather */
+.sky{position:relative;padding:22px 0 8px}
+@media(display-mode:standalone){.sky{padding-top:max(22px,env(safe-area-inset-top))}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:600 18px/1 Sora,sans-serif;letter-spacing:.01em;opacity:.92}
+.brand span{color:var(--glow);transition:color 1.8s}
+.today{font-size:14.5px;color:var(--quiet)}
+.hero{position:relative;display:grid;justify-items:center;text-align:center;padding:clamp(36px,9vh,84px) 0 clamp(28px,6vh,56px)}
+.art{position:absolute;top:clamp(8px,4vh,36px);left:50%;width:min(340px,80vw);aspect-ratio:1;transform:translateX(-50%);pointer-events:none;z-index:0}
 .art svg{width:100%;height:100%;overflow:visible}
-.linkbtn{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:44px}
-.note{background:rgba(0,0,0,.28);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
-.retry{margin-top:14px}
-.howto{margin:0 0 14px;padding:12px 14px 12px 34px;background:rgba(0,0,0,.28);border-radius:12px;font-size:15px}
-.howto li{margin:2px 0}
-.noloc .hero{grid-template-columns:minmax(0,1fr)}
-.noloc .art,.noloc .temp{display:none}
-.noloc .line{margin-top:10px}
-.solid{font:700 16px/1 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#ffcf7a;color:#2a1a00;cursor:pointer}
+.hero>div:first-child{position:relative;z-index:1;display:grid;justify-items:center}
+.place{font-size:15px;color:var(--quiet);display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.temp{font:300 clamp(84px,22vw,148px)/.95 Sora,sans-serif;letter-spacing:-.04em;margin:10px 0 6px}
+.line{font:500 clamp(19px,3.4vw,23px)/1.3 Sora,sans-serif;margin:0}
+.meta{font-size:15px;color:var(--quiet);margin:8px 0 0}
+.linkbtn{background:none;border:0;color:var(--quiet);font:inherit;font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px;min-height:44px}
+.note{background:var(--softer);border-radius:14px;padding:10px 14px;margin-top:16px;font-size:15px;color:var(--quiet);max-width:460px}
+.solid{font:700 16px/1 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#141633;cursor:pointer}
+.retry{margin-top:18px;display:grid;justify-items:center}
+.howto{margin:0 0 16px;padding:14px 16px 14px 36px;background:var(--softer);border-radius:16px;font-size:15px;text-align:left;max-width:480px}
+.howto li{margin:3px 0}
+.noloc .temp{display:none}.noloc .art{opacity:.35}
+.noloc .line{margin-top:12px}
 
 /* steps */
-main.wrap{padding-top:32px;padding-bottom:8px}
-.step{margin:0 0 28px}
-.step h2{font-size:clamp(20px,3.4vw,24px);margin-bottom:4px}
-.step p.hint{margin:0 0 12px;color:var(--quiet);font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:10px}
-.chip{font:700 16px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.chip[aria-pressed=true]{border-color:var(--amber);background:var(--amberSoft)}
-.chip[aria-pressed=true]::before{content:"✓";font-weight:700;color:var(--amber)}
-.moodsearch{margin:0 0 14px}
-.moodsearch label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
-.moodsearch input{width:100%;max-width:460px;font:inherit;font-size:17px;padding:10px 14px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
-.moodsearch input:focus-visible{border-color:var(--focus)}
-.match{margin:6px 0 0;min-height:1.4em;color:var(--quiet);font-size:15px}
+main.wrap{padding-top:clamp(16px,4vh,40px);padding-bottom:8px}
+.step{margin:0 0 clamp(44px,8vh,72px)}
+.step h2{font-size:clamp(22px,4vw,28px);margin-bottom:6px}
+.step p.hint{margin:0 0 18px;color:var(--quiet);font-size:15.5px}
+.moodsearch{margin:0 0 16px}
+.moodsearch input{width:100%;font:inherit;font-size:17px;padding:12px 18px;min-height:52px;border-radius:999px;border:1px solid var(--edge);background:var(--softer);color:var(--ink)}
+.moodsearch input::placeholder{color:rgba(246,244,239,.55)}
+.moodsearch input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.match{margin:8px 0 0 18px;min-height:1.5em;color:var(--quiet);font-size:15px}
 .match b{color:var(--ink)}
-.support{margin:0 0 14px;padding:14px 16px;border-radius:16px;border:2px solid var(--rain);background:var(--card);max-width:620px}
+.support{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid var(--edge)}
 .support p{margin:0 0 8px}.support p:last-child{margin:0}
-.intents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.intent{text-align:left;font:inherit;padding:14px 16px;min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.intent b{display:block;font-size:17px}
-.intent span{display:block;font-size:14.5px;color:var(--quiet);margin-top:2px}
-.intent[aria-pressed=true]{border-color:var(--amber);background:var(--amberSoft)}
-details.taste{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:4px 16px}
-details.taste summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
-details.taste .chips{padding:4px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:600 16px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.chip:hover{background:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:#141633;border-color:var(--ink)}
+.intents{display:grid;gap:2px;border-radius:20px;overflow:hidden}
+.intent{text-align:left;font:inherit;padding:16px 20px;min-height:72px;border:0;background:var(--softer);color:var(--ink);cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;transition:background .3s}
+.intent:hover{background:var(--soft)}
+.intent b{font:600 17px/1.3 Sora,sans-serif}
+.intent span{grid-column:1;font-size:14.5px;color:var(--quiet)}
+.intent::after{content:"";grid-row:1/span 2;grid-column:2;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--edge);transition:all .3s}
+.intent[aria-pressed=true]{background:rgba(255,255,255,.14)}
+.intent[aria-pressed=true]::after{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--c3) 80%,#000)}
+details.taste{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:2px 0}
+details.taste summary{cursor:pointer;min-height:52px;display:flex;align-items:center;font-weight:700;list-style:none}
+details.taste summary::-webkit-details-marker{display:none}
+details.taste summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400;color:var(--quiet)}
+details.taste[open] summary::after{content:"–"}
+details.taste .chips{padding:4px 0 18px}
 
-/* results */
-.results h2{font-size:clamp(22px,3.8vw,28px)}
-.why{color:var(--quiet);margin:4px 0 14px}
+/* music */
+.results h2{font-size:clamp(24px,4.4vw,32px)}
+.why{color:var(--quiet);margin:6px 0 20px}
 .cards{display:grid;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
-.disc{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,var(--card) 0 14%,transparent 15%),conic-gradient(from 30deg,var(--c1),var(--c2),var(--c1));box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.card{background:rgba(255,255,255,.07);border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:60px minmax(0,1fr);gap:16px;align-items:start;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.disc{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(20,22,51,.9) 0 9%,transparent 10%),conic-gradient(from 30deg,var(--c1),var(--c2),var(--c1));box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .card h3{font-size:18px}
-.card p{margin:4px 0 10px;color:var(--quiet);font-size:15.5px}
+.card p{margin:4px 0 12px;color:var(--quiet);font-size:15.5px}
 .open{display:flex;gap:8px;flex-wrap:wrap}
-.open a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
-.open a:hover{border-color:var(--amber)}
-.empty{padding:18px;border:2px dashed var(--line);border-radius:16px;color:var(--quiet)}
-footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 32px;color:var(--quiet);font-size:14.5px}
-footer p{margin:0 0 6px}
-.install{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;color:var(--ink)}
-.install p{margin:0 0 10px;font-size:15.5px}
-/* standalone app: keep content clear of the notch and home bar */
-@media(display-mode:standalone){.sky{padding-top:max(20px,env(safe-area-inset-top))}footer{padding-bottom:max(32px,env(safe-area-inset-bottom))}}
+.open a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:background .3s}
+.open a:hover{background:var(--soft)}
+.empty{padding:20px;border-radius:20px;background:var(--softer);color:var(--quiet)}
 
-@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) 120px}.art{max-width:120px}.intents{grid-template-columns:minmax(0,1fr)}}
+footer{margin-top:8px;padding:24px max(5vw,20px) 40px;color:var(--quiet);font-size:14px;max-width:720px;margin-left:auto;margin-right:auto}
+@media(display-mode:standalone){footer{padding-bottom:max(40px,env(safe-area-inset-bottom))}}
+footer p{margin:0 0 6px}
+.install{background:var(--softer);border-radius:18px;padding:16px 18px;margin-bottom:20px;color:var(--ink)}
+.install p{margin:0 0 12px;font-size:15.5px}
+
+/* motion: slow, optional */
+.orb{animation:breathe 9s ease-in-out infinite alternate;transform-origin:center}
+.drop{animation:fall 1.8s linear infinite}
+.flake{animation:fall 4s linear infinite}
+@keyframes breathe{to{transform:scale(1.06)}}
+@keyframes fall{from{transform:translateY(-8px);opacity:0}30%{opacity:.7}to{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.drop{animation:fall 1.4s linear infinite}
-.flake{animation:fall 3.2s linear infinite}
-.drift{animation:drift 9s ease-in-out infinite alternate}
-@keyframes fall{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(34px);opacity:0}}
-@keyframes drift{to{transform:translateX(14px)}}
 </style>
 </head>
 <body>
@@ -251,14 +263,26 @@ const PLAYLISTS = [
 ];
 
 const WEATHER = {
-  clear:{word:'Clear', line:'Clear skies', sky:'linear-gradient(180deg,#2c6fb6,#5a9be0 55%,#f6c27a)'},
-  cloud:{word:'Cloudy', line:'Grey and cloudy', sky:'linear-gradient(180deg,#4b5675,#7b839c 60%,#b9a99a)'},
-  fog:{word:'Foggy', line:'Misty and murky', sky:'linear-gradient(180deg,#6b7085,#9a9eab 60%,#c7c2b8)'},
-  rain:{word:'Rainy', line:'Damp and drizzly', sky:'linear-gradient(180deg,#2c3a5c,#4f6385 60%,#8a8fa0)'},
-  snow:{word:'Snowy', line:'Cold, with snow', sky:'linear-gradient(180deg,#5b77a6,#9db5d6 60%,#e8eef6)'},
-  storm:{word:'Stormy', line:'Wild and stormy', sky:'linear-gradient(180deg,#1d2238,#3a3f5c 60%,#6b6478)'}
+  clear:{word:'Clear', line:'Clear skies',     c:'#1d4f8f', glow:'#ffd27a'},
+  cloud:{word:'Cloudy',line:'Grey and cloudy', c:'#363d55', glow:'#d9dde8'},
+  fog:  {word:'Foggy', line:'Misty and murky', c:'#41465a', glow:'#e4e1da'},
+  rain: {word:'Rainy', line:'Damp and drizzly',c:'#1d2c4a', glow:'#9cc8f5'},
+  snow: {word:'Snowy', line:'Cold, with snow', c:'#2f4a70', glow:'#f1f5ff'},
+  storm:{word:'Stormy',line:'Wild and stormy', c:'#19162e', glow:'#b9a7ff'}
 };
-const NIGHT_SKY = 'linear-gradient(180deg,#0f1433,#232a5c 60%,#7a5a6e)';
+const NIGHT = {c:'#0e1230', glow:'#efe6c8'};
+/* The page's gradient: top follows the weather, middle the mood, bottom the intention. */
+const MOOD_COLOUR = {Tired:'#37315f', Flat:'#33405a', Calm:'#1c5257', Restless:'#5e2639', Fine:'#6c4a1c'};
+const INTENT_COLOUR = {lift:'#94502a', active:'#7c2853', reflect:'#232f63'};
+function applyPalette(){
+  const wx = state.wx;
+  const top = wx ? (wx.dark ? NIGHT : WEATHER[wx.kind]) : {c:'#1b2350', glow:'#ffcf7a'};
+  const mid = state.mood ? MOOD_COLOUR[state.mood] : top.c;
+  const low = state.intent ? (INTENT_COLOUR[state.intent] || mid) : mid;
+  const b = document.body.style;
+  b.setProperty('--c1', top.c); b.setProperty('--c2', mid); b.setProperty('--c3', low); b.setProperty('--glow', top.glow);
+  const m = document.getElementById('themeColor'); if (m) m.setAttribute('content', top.c);
+}
 
 /* ---------- State (remembered on this device only) ---------- */
 const store = {
@@ -311,21 +335,16 @@ function appleUrl(p, genres){ return p.apple || 'https://music.apple.com/search?
 
 /* ---------- Sky picture ---------- */
 function drawArt(kind, dark){
-  const sun = dark
-    ? '<circle cx="128" cy="70" r="34" fill="#f3ecd2"/><circle cx="144" cy="60" r="30" fill="rgba(15,20,51,.85)"/>'
-    : '<circle cx="128" cy="72" r="38" fill="#ffd36b"/>';
-  const cloud = (x, y, s, op) => `<g class="drift" transform="translate(${x} ${y}) scale(${s})" opacity="${op}"><ellipse cx="60" cy="40" rx="58" ry="26" fill="#eef1f7"/><circle cx="40" cy="28" r="24" fill="#eef1f7"/><circle cx="76" cy="20" r="30" fill="#f7f8fb"/><ellipse cx="60" cy="56" rx="54" ry="10" fill="#c9cfdc"/></g>`;
-  let drops = '';
-  if (kind === 'rain' || kind === 'storm'){
-    for (let k = 0; k < 9; k++){ const x = 52 + k * 13, d = (k % 3) * 0.45; drops += `<line class="drop" style="animation-delay:${d}s" x1="${x}" y1="150" x2="${x - 5}" y2="166" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/>`; }
-  }
-  if (kind === 'snow'){
-    for (let k = 0; k < 8; k++){ const x = 54 + k * 14, d = (k % 4) * 0.8; drops += `<circle class="flake" style="animation-delay:${d}s" cx="${x}" cy="150" r="4" fill="#fff"/>`; }
-  }
-  const bolt = kind === 'storm' ? '<path d="M112 140 L98 172 L114 170 L104 198 L134 160 L118 162 L128 140z" fill="#ffd36b"/>' : '';
-  const fog = kind === 'fog' ? '<g opacity=".8"><rect x="20" y="120" width="160" height="10" rx="5" fill="#e6e8ee"/><rect x="40" y="140" width="140" height="10" rx="5" fill="#e6e8ee"/><rect x="10" y="160" width="150" height="10" rx="5" fill="#e6e8ee"/></g>' : '';
-  const clouds = kind === 'clear' ? cloud(10, 110, .55, .7) : cloud(14, 62, 1.15, 1) + cloud(-6, 112, .7, .85);
-  return `<svg viewBox="0 0 200 210" role="presentation">${sun}${clouds}${bolt}${drops}${fog}</svg>`;
+  const glow = dark ? NIGHT.glow : WEATHER[kind].glow;
+  const veiled = kind !== 'clear';
+  return `<svg viewBox="0 0 320 320" role="presentation">
+    <defs>
+      <radialGradient id="orbG" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="${glow}" stop-opacity=".95"/><stop offset=".55" stop-color="${glow}" stop-opacity=".35"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient>
+      <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${veiled ? 14 : 6}"/></filter>
+    </defs>
+    <g class="orb"><circle cx="160" cy="150" r="130" fill="url(#orbG)" opacity="${veiled ? .45 : .7}"/>
+    <circle cx="160" cy="150" r="${dark ? 34 : 42}" fill="${glow}" opacity="${veiled ? .35 : .85}" filter="url(#soft)"/></g>
+    ${veiled ? `<ellipse cx="150" cy="182" rx="118" ry="30" fill="#ffffff" opacity=".07" filter="url(#soft)"/>` : ''}</svg>`;
 }
 
 /* ---------- Render ---------- */
@@ -339,7 +358,7 @@ function renderWeather(){
   const W = WEATHER[wx.kind];
   $('sky').classList.remove('noloc');
   $('retryBox').hidden = true;
-  $('sky').style.setProperty('--sky', wx.dark ? NIGHT_SKY : W.sky);
+  applyPalette();
   $('place').textContent = wx.place;
   $('refresh').hidden = false;
   $('temp').textContent = Math.round(wx.temp) + '°';
@@ -387,7 +406,7 @@ function renderResults(){
     </article>`).join('');
 }
 
-function renderAll(){ renderChoices(); renderResults(); }
+function renderAll(){ renderChoices(); renderResults(); applyPalette(); }
 
 /* ---------- Weather ---------- */
 const hhmm = iso => iso ? iso.slice(11, 16) : '';
@@ -442,10 +461,11 @@ function showLocationState(kind){
     nofix:   {place:'Couldn\'t find you just now', line:'Your phone didn\'t return a position. Check Location is on, then try again.', btn:'Try again'}
   }[kind];
   $('sky').classList.add('noloc');
+  applyPalette();
   $('place').textContent = W.place;
   $('line').textContent = W.line;
   $('meta').textContent = 'You can still choose music below.';
-  $('art').innerHTML = '';
+  $('art').innerHTML = drawArt('cloud', false);
   $('note').hidden = true;
   $('refresh').hidden = true;
   $('retry').textContent = W.btn;
