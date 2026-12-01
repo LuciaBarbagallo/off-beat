@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Off-beat</title>
+<meta name="description" content="A soundtrack for today's weather and how you feel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, a friend on a dark morning; never clinical
+   IDEA: a dawn sky that changes with the forecast, with a soundtrack card pinned beneath
+   PICTURE: the sky band itself - sun, cloud, rain, snow or fog drawn for today's weather
+   COLOUR and TYPE: night indigo, dawn amber, rain blue; Sora for headings, Atkinson Hyperlegible for reading
+   LAYOUT: sky + forecast first, then three short choices, then playlists; one calm column, wider on desktop */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f1ec,#0f1226);--card:light-dark(#ffffff,#1a1e3a);--ink:light-dark(#1b1d2e,#f2f0ea);
+  --quiet:light-dark(#54576b,#b8bad0);--line:light-dark(#d9d5cc,#33385f);
+  --amber:light-dark(#b45309,#ffb547);--amberSoft:light-dark(#fdebd3,#3a2f22);
+  --rain:light-dark(#1d5fa8,#8cc4ff);--focus:light-dark(#1d5fa8,#ffd27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--rain)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:10px}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sky */
+.sky{position:relative;color:#fff;padding:20px 0 28px;background:var(--sky,linear-gradient(180deg,#1b2350,#3b3f78 60%,#c9805a));transition:background .8s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:700 22px/1 Sora,sans-serif;letter-spacing:-.01em}
+.brand span{color:#ffcf7a}
+.today{font-size:15px;opacity:.9}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:center;margin-top:18px}
+.place{font-size:16px;opacity:.92;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.temp{font:700 clamp(56px,13vw,96px)/1 Sora,sans-serif;margin:6px 0 4px}
+.line{font-size:clamp(19px,3.2vw,24px);font-weight:700;margin:0}
+.meta{font-size:15px;opacity:.9;margin:6px 0 0}
+.art{width:100%;max-width:300px;aspect-ratio:1;justify-self:end}
+.art svg{width:100%;height:100%;overflow:visible}
+.linkbtn{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:44px}
+.note{background:rgba(0,0,0,.28);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
+.retry{margin-top:14px}
+.solid{font:700 16px/1 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#ffcf7a;color:#2a1a00;cursor:pointer}
+
+/* steps */
+main.wrap{padding-top:32px;padding-bottom:8px}
+.step{margin:0 0 28px}
+.step h2{font-size:clamp(20px,3.4vw,24px);margin-bottom:4px}
+.step p.hint{margin:0 0 12px;color:var(--quiet);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font:700 16px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--amber);background:var(--amberSoft)}
+.chip[aria-pressed=true]::before{content:"✓";font-weight:700;color:var(--amber)}
+.intents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.intent{text-align:left;font:inherit;padding:14px 16px;min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.intent b{display:block;font-size:17px}
+.intent span{display:block;font-size:14.5px;color:var(--quiet);margin-top:2px}
+.intent[aria-pressed=true]{border-color:var(--amber);background:var(--amberSoft)}
+details.taste{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:4px 16px}
+details.taste summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+details.taste .chips{padding:4px 0 16px}
+
+/* results */
+.results h2{font-size:clamp(22px,3.8vw,28px)}
+.why{color:var(--quiet);margin:4px 0 14px}
+.cards{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.disc{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,var(--card) 0 14%,transparent 15%),conic-gradient(from 30deg,var(--c1),var(--c2),var(--c1));box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.card h3{font-size:18px}
+.card p{margin:4px 0 10px;color:var(--quiet);font-size:15.5px}
+.open{display:flex;gap:8px;flex-wrap:wrap}
+.open a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.open a:hover{border-color:var(--amber)}
+.empty{padding:18px;border:2px dashed var(--line);border-radius:16px;color:var(--quiet)}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 32px;color:var(--quiet);font-size:14.5px}
+footer p{margin:0 0 6px}
+
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) 120px}.art{max-width:120px}.intents{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.drop{animation:fall 1.4s linear infinite}
+.flake{animation:fall 3.2s linear infinite}
+.drift{animation:drift 9s ease-in-out infinite alternate}
+@keyframes fall{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(34px);opacity:0}}
+@keyframes drift{to{transform:translateX(14px)}}
+</style>
+</head>
+<body>
+<header class="sky" id="sky">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand" aria-label="Off-beat">Off<span>-</span>beat</div>
+      <div class="today" id="today"></div>
+    </div>
+    <div class="hero">
+      <div aria-live="polite">
+        <div class="place"><span id="place">Finding your weather…</span><button class="linkbtn" id="refresh" type="button" hidden>Update location</button></div>
+        <div class="temp" id="temp" aria-hidden="true">–</div>
+        <p class="line" id="line">Getting today's forecast</p>
+        <p class="meta" id="meta"></p>
+        <div class="note" id="note" hidden></div>
+        <div class="retry" id="retryBox" hidden>
+          <button class="solid" id="retry" type="button">Try again</button>
+        </div>
+      </div>
+      <div class="art" id="art" aria-hidden="true"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="step" aria-labelledby="h-mood">
+    <h2 id="h-mood">How are you feeling?</h2>
+    <p class="hint">Pick the word that fits best. You can change it any time.</p>
+    <div class="chips" id="moods" role="group" aria-labelledby="h-mood"></div>
+  </section>
+
+  <section class="step" aria-labelledby="h-intent">
+    <h2 id="h-intent">What do you want from music right now?</h2>
+    <p class="hint">Not every grey day needs cheering up.</p>
+    <div class="intents" id="intents" role="group" aria-labelledby="h-intent"></div>
+  </section>
+
+  <section class="step" aria-labelledby="h-taste">
+    <details class="taste" id="tasteBox">
+      <summary id="h-taste">Your sounds <span class="sr">(optional)</span>&nbsp;<span id="tasteCount" style="font-weight:400;color:var(--quiet)">optional</span></summary>
+      <div class="chips" id="genres" role="group" aria-label="Favourite styles of music"></div>
+    </details>
+  </section>
+
+  <section class="step results" aria-labelledby="h-results" id="results">
+    <h2 id="h-results">Your soundtrack for today</h2>
+    <p class="why" id="why" aria-live="polite"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Off-beat is a wellbeing companion, not a medical tool. If low mood is affecting your daily life, talk to your GP.</p>
+  <p>Your location is used once to fetch the forecast and is never stored. Your choices stay on this device.</p>
+  <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Playlists open in Spotify or Apple Music.</p>
+</footer>
+
+<script>
+{
+/* ---------- Data ---------- */
+const MOODS = ['Tired','Flat','Calm','Restless','Fine'];
+const INTENTS = [
+  {id:'lift',   name:'Lift my mood',      desc:'More beats, rhythm and upbeat tracks'},
+  {id:'active', name:'Make me more active',desc:'Energy to get moving'},
+  {id:'match',  name:'Match my mood',     desc:'Music that feels how I feel'},
+  {id:'reflect',name:'Help me reflect',   desc:'Slower, thoughtful, atmospheric'}
+];
+const GENRES = ['Pop','Indie','Rock','Hip-hop','Electronic','Jazz','Classical','Folk','Soul','Lo-fi'];
+
+/* Curated catalogue: each playlist belongs to one intention, and lists the weather and moods it suits.
+   "q" is the search used to find matching public playlists. To pin an exact playlist,
+   paste its share link into spotify / apple. */
+const PLAYLISTS = [
+  {id:'p1', i:'lift', t:'Sunshine on a grey day', w:['cloud','fog','rain'], m:['Flat','Tired'], q:'feel good morning', d:'Bright, warm songs to bring the light in.', c:['#ffb547','#ff7a59']},
+  {id:'p2', i:'lift', t:'Rainy day pick-me-up', w:['rain','storm'], m:['Flat','Restless'], q:'rainy day happy', d:'Upbeat tracks that make drizzle feel cosy.', c:['#8cc4ff','#ffcf7a']},
+  {id:'p3', i:'lift', t:'Winter warmers', w:['snow','cold','fog'], m:['Tired','Calm','Flat'], q:'cosy winter feel good', d:'Soul and pop with a fireside glow.', c:['#ff9a76','#ffe0a3']},
+  {id:'p4', i:'lift', t:'Good day, keep it going', w:['clear'], m:['Fine','Calm'], q:'good vibes', d:'For when the sky is on your side.', c:['#ffd25e','#6fd3a8']},
+  {id:'a1', i:'active', t:'Dark morning wake-up', w:['dark','cloud','rain','fog'], m:['Tired','Flat'], q:'morning motivation', d:'A steady build from sleepy to switched on.', c:['#ff7a59','#7d6bff']},
+  {id:'a2', i:'active', t:'Brisk walk in the cold', w:['cold','snow','clear'], m:['Restless','Fine'], q:'walking energy', d:'A pace that keeps you warm.', c:['#5ed0ff','#b7f06a']},
+  {id:'a3', i:'active', t:'Commute power-up', w:['rain','storm','cloud'], m:['Tired','Restless','Flat'], q:'commute energy', d:'Headphones-on energy for the bus or train.', c:['#ff4f8b','#ffb547']},
+  {id:'a4', i:'active', t:'Bright and moving', w:['clear'], m:['Fine','Calm'], q:'upbeat workout', d:'Fast and sunny for a get-things-done day.', c:['#ffe14d','#ff7a59']},
+  {id:'m1', i:'match', t:'Rain on the window', w:['rain','storm'], m:['Calm','Flat','Tired'], q:'rainy day chill', d:'Soft, unhurried songs that go with the weather.', c:['#5b7bb5','#a3c4e8']},
+  {id:'m2', i:'match', t:'Grey sky, easy listening', w:['cloud','fog'], m:['Flat','Calm','Tired'], q:'cloudy day mellow', d:'Gentle company without forcing a smile.', c:['#8d93a8','#c9c3b5']},
+  {id:'m3', i:'match', t:'Restless energy', w:['storm','rain','cloud'], m:['Restless'], q:'restless indie', d:'Edgy and driving, for a wound-up day.', c:['#9a6bff','#ff6b6b']},
+  {id:'m4', i:'match', t:'Quietly content', w:['clear','snow','cold'], m:['Fine','Calm'], q:'peaceful acoustic', d:'Light and easy for a settled mood.', c:['#ffd9a3','#9be3c9']},
+  {id:'r1', i:'reflect', t:'Winter atmosphere', w:['snow','fog','cold','dark'], m:['Calm','Flat','Tired'], q:'winter ambient', d:'Spacious, cinematic sounds for thinking.', c:['#7da7d9','#e6ecf5']},
+  {id:'r2', i:'reflect', t:'Cloudy afternoon thoughts', w:['cloud','rain'], m:['Calm','Flat','Restless'], q:'reflective acoustic', d:'Slower songs for a thoughtful hour.', c:['#9a8fb8','#d8c8a8']},
+  {id:'r3', i:'reflect', t:'Night walk', w:['dark','rain','fog'], m:['Restless','Calm'], q:'night walk', d:'Late-evening calm for walking it off.', c:['#3b3f78','#c9805a']},
+  {id:'r4', i:'reflect', t:'Still morning', w:['clear','cold'], m:['Fine','Calm','Tired'], q:'calm piano morning', d:'Piano and strings for a slow start.', c:['#f5d7a1','#a9c7e8']}
+];
+
+const WEATHER = {
+  clear:{word:'Clear', line:'Clear skies', sky:'linear-gradient(180deg,#2c6fb6,#5a9be0 55%,#f6c27a)'},
+  cloud:{word:'Cloudy', line:'Grey and cloudy', sky:'linear-gradient(180deg,#4b5675,#7b839c 60%,#b9a99a)'},
+  fog:{word:'Foggy', line:'Misty and murky', sky:'linear-gradient(180deg,#6b7085,#9a9eab 60%,#c7c2b8)'},
+  rain:{word:'Rainy', line:'Damp and drizzly', sky:'linear-gradient(180deg,#2c3a5c,#4f6385 60%,#8a8fa0)'},
+  snow:{word:'Snowy', line:'Cold, with snow', sky:'linear-gradient(180deg,#5b77a6,#9db5d6 60%,#e8eef6)'},
+  storm:{word:'Stormy', line:'Wild and stormy', sky:'linear-gradient(180deg,#1d2238,#3a3f5c 60%,#6b6478)'}
+};
+const NIGHT_SKY = 'linear-gradient(180deg,#0f1433,#232a5c 60%,#7a5a6e)';
+
+/* ---------- State (remembered on this device only) ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('offbeat.'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('offbeat.'+k, JSON.stringify(v)); } catch(e){} }
+};
+const state = { mood: store.get('mood', null), intent: store.get('intent', null), genres: store.get('genres', []), wx: null };
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+
+function kindFromCode(code){
+  if (code === 0 || code === 1) return 'clear';
+  if (code === 2 || code === 3) return 'cloud';
+  if (code === 45 || code === 48) return 'fog';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 95) return 'storm';
+  return 'cloud';
+}
+
+/* Tags used to match playlists: the weather kind, plus "dark" and "cold" when they apply */
+function weatherTags(wx){
+  if (!wx) return [];
+  const t = [wx.kind];
+  if (wx.dark) t.push('dark');
+  if (wx.temp <= 5) t.push('cold');
+  return t;
+}
+
+function pickPlaylists(intent, mood, tags, n){
+  const pool = PLAYLISTS.filter(p => p.i === intent);
+  const scored = pool.map((p, idx) => {
+    let s = 0;
+    for (const t of tags) if (p.w.includes(t)) s += (t === tags[0] ? 3 : 1);
+    if (mood && p.m.includes(mood)) s += 2;
+    return {p, s, idx};
+  });
+  scored.sort((a, b) => b.s - a.s || a.idx - b.idx);
+  return scored.slice(0, n).map(x => x.p);
+}
+
+function searchTerm(p, genres){
+  const g = genres.length ? ' ' + genres.slice(0, 2).join(' ') : '';
+  return p.q + g;
+}
+function spotifyUrl(p, genres){ return p.spotify || 'https://open.spotify.com/search/' + encodeURIComponent(searchTerm(p, genres)) + '/playlists'; }
+function appleUrl(p, genres){ return p.apple || 'https://music.apple.com/search?term=' + encodeURIComponent(searchTerm(p, genres)); }
+
+/* ---------- Sky picture ---------- */
+function drawArt(kind, dark){
+  const sun = dark
+    ? '<circle cx="128" cy="70" r="34" fill="#f3ecd2"/><circle cx="144" cy="60" r="30" fill="rgba(15,20,51,.85)"/>'
+    : '<circle cx="128" cy="72" r="38" fill="#ffd36b"/>';
+  const cloud = (x, y, s, op) => `<g class="drift" transform="translate(${x} ${y}) scale(${s})" opacity="${op}"><ellipse cx="60" cy="40" rx="58" ry="26" fill="#eef1f7"/><circle cx="40" cy="28" r="24" fill="#eef1f7"/><circle cx="76" cy="20" r="30" fill="#f7f8fb"/><ellipse cx="60" cy="56" rx="54" ry="10" fill="#c9cfdc"/></g>`;
+  let drops = '';
+  if (kind === 'rain' || kind === 'storm'){
+    for (let k = 0; k < 9; k++){ const x = 52 + k * 13, d = (k % 3) * 0.45; drops += `<line class="drop" style="animation-delay:${d}s" x1="${x}" y1="150" x2="${x - 5}" y2="166" stroke="#bfe0ff" stroke-width="3" stroke-linecap="round"/>`; }
+  }
+  if (kind === 'snow'){
+    for (let k = 0; k < 8; k++){ const x = 54 + k * 14, d = (k % 4) * 0.8; drops += `<circle class="flake" style="animation-delay:${d}s" cx="${x}" cy="150" r="4" fill="#fff"/>`; }
+  }
+  const bolt = kind === 'storm' ? '<path d="M112 140 L98 172 L114 170 L104 198 L134 160 L118 162 L128 140z" fill="#ffd36b"/>' : '';
+  const fog = kind === 'fog' ? '<g opacity=".8"><rect x="20" y="120" width="160" height="10" rx="5" fill="#e6e8ee"/><rect x="40" y="140" width="140" height="10" rx="5" fill="#e6e8ee"/><rect x="10" y="160" width="150" height="10" rx="5" fill="#e6e8ee"/></g>' : '';
+  const clouds = kind === 'clear' ? cloud(10, 110, .55, .7) : cloud(14, 62, 1.15, 1) + cloud(-6, 112, .7, .85);
+  return `<svg viewBox="0 0 200 210" role="presentation">${sun}${clouds}${bolt}${drops}${fog}</svg>`;
+}
+
+/* ---------- Render ---------- */
+function renderToday(){
+  $('today').textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+}
+
+function renderWeather(){
+  const wx = state.wx;
+  if (!wx) return;
+  const W = WEATHER[wx.kind];
+  $('sky').style.setProperty('--sky', wx.dark ? NIGHT_SKY : W.sky);
+  $('place').textContent = wx.place;
+  $('refresh').hidden = false;
+  $('temp').textContent = Math.round(wx.temp) + '°';
+  $('line').textContent = `${W.line}, ${Math.round(wx.temp)}°C`;
+  const bits = [];
+  if (wx.hi != null) bits.push(`High ${Math.round(wx.hi)}°, low ${Math.round(wx.lo)}°`);
+  if (wx.sunrise) bits.push(`Light from ${wx.sunrise} to ${wx.sunset}`);
+  $('meta').textContent = bits.join(' · ');
+  $('art').innerHTML = drawArt(wx.kind, wx.dark);
+  if (wx.sample){ $('note').hidden = false; $('note').textContent = 'Live weather isn\'t reachable here, so this is a sample forecast.'; }
+  else $('note').hidden = true;
+}
+
+function renderChoices(){
+  $('moods').innerHTML = MOODS.map(m => `<button type="button" class="chip" data-mood="${esc(m)}" aria-pressed="${state.mood === m}">${esc(m)}</button>`).join('');
+  $('intents').innerHTML = INTENTS.map(x => `<button type="button" class="intent" data-intent="${x.id}" aria-pressed="${state.intent === x.id}"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></button>`).join('');
+  $('genres').innerHTML = GENRES.map(g => `<button type="button" class="chip" data-genre="${esc(g)}" aria-pressed="${state.genres.includes(g)}">${esc(g)}</button>`).join('');
+  $('tasteCount').textContent = state.genres.length ? state.genres.join(', ') : 'optional';
+}
+
+function renderResults(){
+  const tags = weatherTags(state.wx);
+  if (!state.intent){
+    $('why').textContent = '';
+    $('cards').innerHTML = '<div class="empty">Choose what you want from music, and your playlists will appear here.</div>';
+    return;
+  }
+  const intent = INTENTS.find(x => x.id === state.intent);
+  const list = pickPlaylists(state.intent, state.mood, tags, 3);
+  const parts = [];
+  if (state.wx) parts.push(WEATHER[state.wx.kind].word.toLowerCase() + (state.wx.dark ? ' and dark' : ''));
+  if (state.mood) parts.push('feeling ' + state.mood.toLowerCase());
+  $('why').textContent = (parts.length ? 'For a day that\'s ' + parts.join(', ') + ': ' : '') + intent.name.toLowerCase() + (state.genres.length ? ', leaning ' + state.genres.slice(0, 2).join(' and ').toLowerCase() : '') + '.';
+  $('cards').innerHTML = list.map(p => `
+    <article class="card">
+      <div class="disc" style="--c1:${p.c[0]};--c2:${p.c[1]}" aria-hidden="true"></div>
+      <div>
+        <h3>${esc(p.t)}</h3>
+        <p>${esc(p.d)}</p>
+        <div class="open">
+          <a href="${esc(spotifyUrl(p, state.genres))}" target="_blank" rel="noopener">Open in Spotify<span class="sr"> (opens in a new tab)</span></a>
+          <a href="${esc(appleUrl(p, state.genres))}" target="_blank" rel="noopener">Open in Apple Music<span class="sr"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+    </article>`).join('');
+}
+
+function renderAll(){ renderChoices(); renderResults(); }
+
+/* ---------- Weather ---------- */
+const hhmm = iso => iso ? iso.slice(11, 16) : '';
+async function loadForecast(lat, lon, place){
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+    '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=1';
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('forecast ' + r.status);
+  const j = await r.json();
+  state.wx = {
+    place, kind: kindFromCode(j.current.weather_code), temp: j.current.temperature_2m, dark: j.current.is_day === 0,
+    hi: j.daily.temperature_2m_max[0], lo: j.daily.temperature_2m_min[0],
+    sunrise: hhmm(j.daily.sunrise[0]), sunset: hhmm(j.daily.sunset[0]), sample: false
+  };
+  renderWeather(); renderResults();
+}
+
+function useSample(){
+  state.wx = {place:'Leeds, GB (sample)', kind:'rain', temp:6, dark:false, hi:8, lo:3, sunrise:'07:59', sunset:'15:51', sample:true};
+  renderWeather(); renderResults();
+}
+
+/* Location comes only from the phone (GPS where available). No typed town. */
+function locationOff(msg){
+  $('place').textContent = 'Location is off';
+  $('temp').textContent = '–';
+  $('line').textContent = msg;
+  $('meta').textContent = 'You can still choose music below.';
+  $('art').innerHTML = '';
+  $('note').hidden = true;
+  $('refresh').hidden = true;
+  $('retryBox').hidden = false;
+}
+
+function locate(){
+  $('retryBox').hidden = true;
+  if (!('geolocation' in navigator)){ locationOff('This browser can\'t share your location.'); return; }
+  $('place').textContent = 'Finding you…';
+  $('line').textContent = 'Asking for your location';
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      try { await loadForecast(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), 'Near you'); }
+      catch(e){ useSample(); }
+    },
+    err => {
+      if (err && err.code === 1) locationOff('Allow location for Off-beat in your phone\'s settings to see your weather.');
+      else locationOff('We couldn\'t find your location just now.');
+    },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:600000}
+  );
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.dataset.mood){ state.mood = state.mood === b.dataset.mood ? null : b.dataset.mood; store.set('mood', state.mood); renderAll(); document.querySelector(`[data-mood="${CSS.escape(b.dataset.mood)}"]`).focus(); }
+  else if (b.dataset.intent){ state.intent = b.dataset.intent; store.set('intent', state.intent); renderAll(); document.querySelector(`[data-intent="${b.dataset.intent}"]`).focus(); }
+  else if (b.dataset.genre){ const g = b.dataset.genre; state.genres = state.genres.includes(g) ? state.genres.filter(x => x !== g) : state.genres.concat(g); store.set('genres', state.genres); renderAll(); document.querySelector(`[data-genre="${CSS.escape(g)}"]`).focus(); }
+  else if (b.id === 'refresh' || b.id === 'retry'){ locate(); }
+});
+renderToday();
+renderAll();
+locate();
+
+/* exposed for tests only */
+window.__offbeat = {kindFromCode, weatherTags, pickPlaylists, PLAYLISTS, INTENTS};
+}
+</script>
+</body>
+</html>
