@@ -116,6 +116,16 @@ details.taste .chips{padding:4px 0 18px}
 .open{display:flex;gap:8px;flex-wrap:wrap}
 .open a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;transition:background .3s}
 .open a:hover{background:var(--soft)}
+.from{display:block;font-size:13.5px;margin-top:4px;opacity:.85}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--ink);color:#141633;font:700 15px/1 "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.play::before{content:"";width:0;height:0;border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.play[aria-expanded=true]::before{width:10px;height:12px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.player:empty{display:none}
+.player{margin-top:12px}
+.player iframe{display:block;width:100%;height:152px;border:0;border-radius:14px;background:rgba(0,0,0,.25)}
+.player p{margin:6px 2px 0;font-size:13px;color:var(--quiet)}
+.card{grid-template-columns:60px minmax(0,1fr)}
+@media(max-width:420px){.card{grid-template-columns:minmax(0,1fr)}.disc{display:none}}
 .empty{padding:20px;border-radius:20px;background:var(--softer);color:var(--quiet)}
 
 footer{margin-top:8px;padding:24px max(5vw,20px) 40px;color:var(--quiet);font-size:14px;max-width:720px;margin-left:auto;margin-right:auto}
@@ -202,7 +212,7 @@ footer p{margin:0 0 6px}
   </div>
   <p>Off-beat is a wellbeing companion, not a medical tool. If low mood is affecting your daily life, talk to your GP.</p>
   <p>Your location is used once to fetch the forecast and is never stored. Your choices stay on this device.</p>
-  <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Playlists open in Spotify or Apple Music.</p>
+  <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Music plays through Spotify's own player, which only loads when you tap Play here; Spotify's privacy policy applies to it.</p>
 </footer>
 
 <script>
@@ -253,22 +263,22 @@ function matchMood(text){
    "q" is the search used to find matching public playlists. To pin an exact playlist,
    paste its share link into spotify / apple. */
 const PLAYLISTS = [
-  {id:'p1', i:'lift', t:'Sunshine on a grey day', w:['cloud','fog','rain'], m:['Flat','Tired'], q:'feel good morning', d:'Bright, warm songs to bring the light in.', c:['#ffb547','#ff7a59']},
-  {id:'p2', i:'lift', t:'Rainy day pick-me-up', w:['rain','storm'], m:['Flat','Restless'], q:'rainy day happy', d:'Upbeat tracks that make drizzle feel cosy.', c:['#8cc4ff','#ffcf7a']},
-  {id:'p3', i:'lift', t:'Winter warmers', w:['snow','cold','fog'], m:['Tired','Calm','Flat'], q:'cosy winter feel good', d:'Soul and pop with a fireside glow.', c:['#ff9a76','#ffe0a3']},
-  {id:'p4', i:'lift', t:'Good day, keep it going', w:['clear'], m:['Fine','Calm'], q:'good vibes', d:'For when the sky is on your side.', c:['#ffd25e','#6fd3a8']},
-  {id:'a1', i:'active', t:'Dark morning wake-up', w:['dark','cloud','rain','fog'], m:['Tired','Flat'], q:'morning motivation', d:'A steady build from sleepy to switched on.', c:['#ff7a59','#7d6bff']},
-  {id:'a2', i:'active', t:'Brisk walk in the cold', w:['cold','snow','clear'], m:['Restless','Fine'], q:'walking energy', d:'A pace that keeps you warm.', c:['#5ed0ff','#b7f06a']},
-  {id:'a3', i:'active', t:'Commute power-up', w:['rain','storm','cloud'], m:['Tired','Restless','Flat'], q:'commute energy', d:'Headphones-on energy for the bus or train.', c:['#ff4f8b','#ffb547']},
-  {id:'a4', i:'active', t:'Bright and moving', w:['clear'], m:['Fine','Calm'], q:'upbeat workout', d:'Fast and sunny for a get-things-done day.', c:['#ffe14d','#ff7a59']},
-  {id:'m1', i:'match', t:'Rain on the window', w:['rain','storm'], m:['Calm','Flat','Tired'], q:'rainy day chill', d:'Soft, unhurried songs that go with the weather.', c:['#5b7bb5','#a3c4e8']},
-  {id:'m2', i:'match', t:'Grey sky, easy listening', w:['cloud','fog'], m:['Flat','Calm','Tired'], q:'cloudy day mellow', d:'Gentle company without forcing a smile.', c:['#8d93a8','#c9c3b5']},
-  {id:'m3', i:'match', t:'Restless energy', w:['storm','rain','cloud'], m:['Restless'], q:'restless indie', d:'Edgy and driving, for a wound-up day.', c:['#9a6bff','#ff6b6b']},
-  {id:'m4', i:'match', t:'Quietly content', w:['clear','snow','cold'], m:['Fine','Calm'], q:'peaceful acoustic', d:'Light and easy for a settled mood.', c:['#ffd9a3','#9be3c9']},
-  {id:'r1', i:'reflect', t:'Winter atmosphere', w:['snow','fog','cold','dark'], m:['Calm','Flat','Tired'], q:'winter ambient', d:'Spacious, cinematic sounds for thinking.', c:['#7da7d9','#e6ecf5']},
-  {id:'r2', i:'reflect', t:'Cloudy afternoon thoughts', w:['cloud','rain'], m:['Calm','Flat','Restless'], q:'reflective acoustic', d:'Slower songs for a thoughtful hour.', c:['#9a8fb8','#d8c8a8']},
-  {id:'r3', i:'reflect', t:'Night walk', w:['dark','rain','fog'], m:['Restless','Calm'], q:'night walk', d:'Late-evening calm for walking it off.', c:['#3b3f78','#c9805a']},
-  {id:'r4', i:'reflect', t:'Still morning', w:['clear','cold'], m:['Fine','Calm','Tired'], q:'calm piano morning', d:'Piano and strings for a slow start.', c:['#f5d7a1','#a9c7e8']}
+  {id:'p1', sp:'37i9dQZF1DX3rxVfibe1L0', sn:"Mood Booster", i:'lift', t:'Sunshine on a grey day', w:['cloud','fog','rain'], m:['Flat','Tired'], q:'feel good morning', d:'Bright, warm songs to bring the light in.', c:['#ffb547','#ff7a59']},
+  {id:'p2', sp:'37i9dQZF1DX9XIFQuFvzM4', sn:"Feelin' Good", i:'lift', t:'Rainy day pick-me-up', w:['rain','storm'], m:['Flat','Restless'], q:'rainy day happy', d:'Upbeat tracks that make drizzle feel cosy.', c:['#8cc4ff','#ffcf7a']},
+  {id:'p3', sp:'37i9dQZF1DWYBO1MoTDhZI', sn:"Good Vibes", i:'lift', t:'Winter warmers', w:['snow','cold','fog'], m:['Tired','Calm','Flat'], q:'cosy winter feel good', d:'Soul and pop with a fireside glow.', c:['#ff9a76','#ffe0a3']},
+  {id:'p4', sp:'37i9dQZF1DXdPec7aLTmlC', sn:"Happy Hits!", i:'lift', t:'Good day, keep it going', w:['clear'], m:['Fine','Calm'], q:'good vibes', d:'For when the sky is on your side.', c:['#ffd25e','#6fd3a8']},
+  {id:'a1', sp:'37i9dQZF1DX0UrRvztWcAU', sn:"Wake Up Happy", i:'active', t:'Dark morning wake-up', w:['dark','cloud','rain','fog'], m:['Tired','Flat'], q:'morning motivation', d:'A steady build from sleepy to switched on.', c:['#ff7a59','#7d6bff']},
+  {id:'a2', sp:'37i9dQZF1DX1tyCD9QhIWF', sn:"Walk Like A Badass", i:'active', t:'Brisk walk in the cold', w:['cold','snow','clear'], m:['Restless','Fine'], q:'walking energy', d:'A pace that keeps you warm.', c:['#5ed0ff','#b7f06a']},
+  {id:'a3', sp:'37i9dQZF1DWWMOmoXKqHTD', sn:"Songs to Sing in the Car", i:'active', t:'Commute power-up', w:['rain','storm','cloud'], m:['Tired','Restless','Flat'], q:'commute energy', d:'Headphones-on energy for the bus or train.', c:['#ff4f8b','#ffb547']},
+  {id:'a4', sp:'37i9dQZF1DXc5e2bJhV6pu', sn:"Morning Motivation", i:'active', t:'Bright and moving', w:['clear'], m:['Fine','Calm'], q:'upbeat workout', d:'Fast and sunny for a get-things-done day.', c:['#ffe14d','#ff7a59']},
+  {id:'m1', sp:'37i9dQZF1DXbvABJXBIyiY', sn:"Rainy Day", i:'match', t:'Rain on the window', w:['rain','storm'], m:['Calm','Flat','Tired'], q:'rainy day chill', d:'Soft, unhurried songs that go with the weather.', c:['#5b7bb5','#a3c4e8']},
+  {id:'m2', sp:'37i9dQZF1DX889U0CL85jj', sn:"Chill Vibes", i:'match', t:'Grey sky, easy listening', w:['cloud','fog'], m:['Flat','Calm','Tired'], q:'cloudy day mellow', d:'Gentle company without forcing a smile.', c:['#8d93a8','#c9c3b5']},
+  {id:'m3', sp:'37i9dQZF1DX76Wlfdnj7AP', sn:"Beast Mode", i:'match', t:'Restless energy', w:['storm','rain','cloud'], m:['Restless'], q:'restless indie', d:'Edgy and driving, for a wound-up day.', c:['#9a6bff','#ff6b6b']},
+  {id:'m4', sp:'37i9dQZF1DX4E3UdUs7fUx', sn:"Afternoon Acoustic", i:'match', t:'Quietly content', w:['clear','snow','cold'], m:['Fine','Calm'], q:'peaceful acoustic', d:'Light and easy for a settled mood.', c:['#ffd9a3','#9be3c9']},
+  {id:'r1', sp:'37i9dQZF1DX3Ogo9pFvBkY', sn:"Ambient Relaxation", i:'reflect', t:'Winter atmosphere', w:['snow','fog','cold','dark'], m:['Calm','Flat','Tired'], q:'winter ambient', d:'Spacious, cinematic sounds for thinking.', c:['#7da7d9','#e6ecf5']},
+  {id:'r2', sp:'37i9dQZF1DX1s9knjP51Oa', sn:"calm vibes", i:'reflect', t:'Cloudy afternoon thoughts', w:['cloud','rain'], m:['Calm','Flat','Restless'], q:'reflective acoustic', d:'Slower songs for a thoughtful hour.', c:['#9a8fb8','#d8c8a8']},
+  {id:'r3', sp:'37i9dQZF1DX6GJXiuZRisr', sn:"Night Rider", i:'reflect', t:'Night walk', w:['dark','rain','fog'], m:['Restless','Calm'], q:'night walk', d:'Late-evening calm for walking it off.', c:['#3b3f78','#c9805a']},
+  {id:'r4', sp:'37i9dQZF1DX4sWSpwq3LiO', sn:"Peaceful Piano", i:'reflect', t:'Still morning', w:['clear','cold'], m:['Fine','Calm','Tired'], q:'calm piano morning', d:'Piano and strings for a slow start.', c:['#f5d7a1','#a9c7e8']}
 ];
 
 const WEATHER = {
@@ -339,7 +349,7 @@ function searchTerm(p, genres){
   const g = genres.length ? ' ' + genres.slice(0, 2).join(' ') : '';
   return p.q + g;
 }
-function spotifyUrl(p, genres){ return p.spotify || 'https://open.spotify.com/search/' + encodeURIComponent(searchTerm(p, genres)) + '/playlists'; }
+function spotifyUrl(p, genres){ return p.sp ? 'https://open.spotify.com/playlist/' + p.sp : 'https://open.spotify.com/search/' + encodeURIComponent(searchTerm(p, genres)) + '/playlists'; }
 function appleUrl(p, genres){ return p.apple || 'https://music.apple.com/search?term=' + encodeURIComponent(searchTerm(p, genres)); }
 
 /* ---------- Sky picture ---------- */
@@ -406,11 +416,13 @@ function renderResults(){
       <div class="disc" style="--c1:${p.c[0]};--c2:${p.c[1]}" aria-hidden="true"></div>
       <div>
         <h3>${esc(p.t)}</h3>
-        <p>${esc(p.d)}</p>
+        <p>${esc(p.d)}${p.sn ? ` <span class="from">Spotify playlist: ${esc(p.sn)}</span>` : ''}</p>
         <div class="open">
-          <a href="${esc(spotifyUrl(p, state.genres))}" target="_blank" rel="noopener">Open in Spotify<span class="sr"> (opens in a new tab)</span></a>
-          <a href="${esc(appleUrl(p, state.genres))}" target="_blank" rel="noopener">Open in Apple Music<span class="sr"> (opens in a new tab)</span></a>
+          ${p.sp ? `<button type="button" class="play" data-play="${esc(p.id)}" aria-expanded="false">Play here</button>` : ''}
+          <a href="${esc(spotifyUrl(p, state.genres))}" target="_blank" rel="noopener">Spotify<span class="sr"> (opens in a new tab)</span></a>
+          <a href="${esc(appleUrl(p, state.genres))}" target="_blank" rel="noopener">Apple Music<span class="sr"> (opens in a new tab)</span></a>
         </div>
+        <div class="player" id="player-${esc(p.id)}"></div>
       </div>
     </article>`).join('');
 }
@@ -531,8 +543,26 @@ document.addEventListener('click', ev => {
   if (b.dataset.mood){ $('moodText').value = ''; $('moodMatch').textContent = ''; $('support').hidden = true; state.mood = state.mood === b.dataset.mood ? null : b.dataset.mood; store.set('mood', state.mood); renderAll(); document.querySelector(`[data-mood="${CSS.escape(b.dataset.mood)}"]`).focus(); }
   else if (b.dataset.intent){ state.intent = b.dataset.intent; store.set('intent', state.intent); renderAll(); document.querySelector(`[data-intent="${b.dataset.intent}"]`).focus(); }
   else if (b.dataset.genre){ const g = b.dataset.genre; state.genres = state.genres.includes(g) ? state.genres.filter(x => x !== g) : state.genres.concat(g); store.set('genres', state.genres); renderAll(); document.querySelector(`[data-genre="${CSS.escape(g)}"]`).focus(); }
+  else if (b.dataset.play){ togglePlayer(b); }
   else if (b.id === 'refresh' || b.id === 'retry'){ locate(true); }
 });
+/* ---------- Play inside the app ----------
+   Spotify's player only loads when someone taps Play here, and only one plays at a time. */
+function closePlayers(except){
+  document.querySelectorAll('.player').forEach(el => { if (el !== except) el.innerHTML = ''; });
+  document.querySelectorAll('.play').forEach(btn => { if (!except || btn.dataset.play !== except.id.slice(7)){ btn.setAttribute('aria-expanded','false'); btn.textContent = 'Play here'; } });
+}
+function togglePlayer(btn){
+  const p = PLAYLISTS.find(x => x.id === btn.dataset.play);
+  const box = document.getElementById('player-' + p.id);
+  if (box.innerHTML){ box.innerHTML = ''; btn.setAttribute('aria-expanded','false'); btn.textContent = 'Play here'; return; }
+  closePlayers(box);
+  box.innerHTML = '<iframe title="Spotify player: ' + esc(p.sn) + '" src="https://open.spotify.com/embed/playlist/' + encodeURIComponent(p.sp) +
+    '?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>' +
+    '<p>Press play in the player. Not signed in to Spotify in this browser? You may only hear short previews.</p>';
+  btn.setAttribute('aria-expanded','true'); btn.textContent = 'Hide player';
+}
+
 /* ---------- Mood in your own words ---------- */
 $('moodText').addEventListener('input', () => {
   const r = matchMood($('moodText').value);
