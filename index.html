@@ -127,6 +127,13 @@ details.taste .chips{padding:0 0 14px}
 .player:empty{display:none}
 .player iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}
 .player p{margin:6px 0 0;font-size:13px;color:var(--quiet)}
+.watchlist{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.watchlist a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:16px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.watchlist b{font-weight:400;font-size:var(--big);letter-spacing:-.02em}
+.watchlist span{grid-column:1;font-size:15px;color:var(--quiet)}
+.watchlist a::after{content:"↗";grid-row:1/span 2;grid-column:2;font-size:22px;color:var(--quiet);transition:transform .3s,color .3s}
+.watchlist a:hover::after{transform:translate(3px,-3px);color:var(--ink)}
+.watch .hint b{font-weight:500;color:var(--ink)}
 .empty{padding:18px 0;color:var(--quiet);border-top:1px solid var(--line)}
 
 footer{padding:24px max(5vw,20px) 96px;color:var(--quiet);font-size:14px;max-width:820px;margin:0 auto}
@@ -255,6 +262,16 @@ footer p{margin:0 0 6px}
     <h2 id="h-results">Your soundtrack for today</h2>
     <p class="why" id="why" aria-live="polite"></p>
     <div class="cards" id="cards"></div>
+  </section>
+  <section class="step watch" aria-labelledby="h-watch">
+    <h2 id="h-watch">Breathe with your watch</h2>
+    <p class="hint">Off-beat can't read your watch, but music pairs well with a few mindful minutes. Open your watch's own breathing or mindfulness feature, perhaps with <b>Help me reflect</b> playing.</p>
+    <ul class="watchlist">
+      <li><a href="https://support.apple.com/HT206999" target="_blank" rel="noopener"><b>Apple Watch</b><span>Mindfulness app: Breathe and Reflect</span></a></li>
+      <li><a href="https://support.google.com/googlehealth/answer/14237928" target="_blank" rel="noopener"><b>Pixel Watch and Fitbit</b><span>Relax app and mindfulness sessions</span></a></li>
+      <li><a href="https://www.samsung.com/us/support/answer/ANS10001394" target="_blank" rel="noopener"><b>Samsung Galaxy Watch</b><span>Samsung Health: stress check and Breathe</span></a></li>
+      <li><a href="https://www.garmin.com/en-GB/blog/mindful-breathing-with-garmin/" target="_blank" rel="noopener"><b>Garmin</b><span>Breathwork: Tranquillity, Coherence, Relax and Focus</span></a></li>
+    </ul>
   </section>
 </main>
 
