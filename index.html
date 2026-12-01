@@ -68,13 +68,13 @@ main.wrap{padding-top:32px;padding-bottom:8px}
 .chip{font:700 16px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .chip[aria-pressed=true]{border-color:var(--amber);background:var(--amberSoft)}
 .chip[aria-pressed=true]::before{content:"✓";font-weight:700;color:var(--amber)}
-.moodsearch{margin-top:16px}
+.moodsearch{margin:0 0 14px}
 .moodsearch label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
 .moodsearch input{width:100%;max-width:460px;font:inherit;font-size:17px;padding:10px 14px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .moodsearch input:focus-visible{border-color:var(--focus)}
-.match{margin:8px 0 0;min-height:1.4em;color:var(--quiet);font-size:15px}
+.match{margin:6px 0 0;min-height:1.4em;color:var(--quiet);font-size:15px}
 .match b{color:var(--ink)}
-.support{margin-top:14px;padding:14px 16px;border-radius:16px;border:2px solid var(--rain);background:var(--card);max-width:620px}
+.support{margin:0 0 14px;padding:14px 16px;border-radius:16px;border:2px solid var(--rain);background:var(--card);max-width:620px}
 .support p{margin:0 0 8px}.support p:last-child{margin:0}
 .intents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .intent{text-align:left;font:inherit;padding:14px 16px;min-height:76px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -140,11 +140,10 @@ footer p{margin:0 0 6px}
 <main class="wrap">
   <section class="step" aria-labelledby="h-mood">
     <h2 id="h-mood">How are you feeling?</h2>
-    <p class="hint">Pick the word that fits best. You can change it any time.</p>
-    <div class="chips" id="moods" role="group" aria-labelledby="h-mood"></div>
+    <p class="hint">Type it in your own words, or pick the word that fits best.</p>
     <div class="moodsearch">
-      <label for="moodText">Or say it in your own words</label>
-      <input type="search" id="moodText" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="For example: drained, anxious, cosy" aria-describedby="moodMatch">
+      <label for="moodText" class="sr">Type how you feel</label>
+      <input type="search" id="moodText" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="e.g. drained, anxious, cosy" aria-describedby="moodMatch">
       <p class="match" id="moodMatch" aria-live="polite"></p>
     </div>
     <div class="support" id="support" role="note" hidden>
@@ -152,6 +151,7 @@ footer p{margin:0 0 6px}
       <p>In the UK, you can call Samaritans free on <b>116&nbsp;123</b>, any time, day or night. In an emergency, call <b>999</b> (or your local emergency number).</p>
       <p>Talking to someone you trust, or your GP, can help too.</p>
     </div>
+    <div class="chips" id="moods" role="group" aria-labelledby="h-mood"></div>
   </section>
 
   <section class="step" aria-labelledby="h-intent">
@@ -510,7 +510,7 @@ $('moodText').addEventListener('input', () => {
   $('support').hidden = r.kind !== 'crisis';
   if (r.kind === 'empty'){ $('moodMatch').textContent = ''; return; }
   if (r.kind === 'crisis'){ $('moodMatch').textContent = ''; return; }
-  if (r.kind === 'none'){ $('moodMatch').textContent = 'No match yet. Try another word, or pick the closest one above.'; return; }
+  if (r.kind === 'none'){ $('moodMatch').textContent = 'No match yet. Try another word, or pick the closest one below.'; return; }
   if (state.mood !== r.mood){ state.mood = r.mood; store.set('mood', state.mood); renderAll(); }
   $('moodMatch').innerHTML = 'Sounds like <b>' + esc(r.mood) + '</b>. We\'ve picked it for you.';
 });
