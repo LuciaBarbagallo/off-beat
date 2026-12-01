@@ -27,12 +27,20 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg);scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.35 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;letter-spacing:-.01em;overflow-x:clip;
+body{margin:0;background:transparent;color:var(--ink);font:400 17px/1.35 "Helvetica Neue",Helvetica,Inter,Arial,sans-serif;letter-spacing:-.01em;overflow-x:clip;
   --orb:#7dff4a;--hl:#5b6bff;transition:--orb 1.6s ease,--hl 1.6s ease}
 h1,h2,h3{font-weight:400;margin:0;line-height:1.08;letter-spacing:-.02em}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
 .wrap{max-width:820px;margin:0 auto;padding:0 max(5vw,20px)}
+/* dark shading behind everything: soft pools of colour that follow the current highlight colour */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60% 45% at 88% 6%,color-mix(in srgb,var(--hl) 28%,transparent),transparent 70%),
+    radial-gradient(55% 42% at -5% 52%,rgba(98,70,220,.24),transparent 70%),
+    radial-gradient(65% 50% at 105% 100%,color-mix(in srgb,var(--hl) 18%,rgba(255,43,214,.14)),transparent 72%),
+    radial-gradient(50% 35% at 30% 105%,rgba(40,120,200,.18),transparent 70%),
+    linear-gradient(180deg,#0b0b0d 0%,#100e17 48%,#0c0b10 100%)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* soft highlight behind words, like a marker made of light */
