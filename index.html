@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Off-beat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, plain-spoken, a little playful; like a gallery wall label for your morning
    IDEA: an empty white room with a few soft objects in it: a glowing orb for the weather, a pixel record for the music
@@ -53,7 +53,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
 .brand{font-size:15px;font-weight:500;letter-spacing:.02em;text-transform:uppercase}
 .today{color:var(--quiet)}
-.intro{font-size:var(--big);line-height:1.1;letter-spacing:-.02em;margin:28px 0 0;max-width:22em}
+.intro{font-size:clamp(28px,4.6vw,44px);font-weight:700;line-height:1.04;letter-spacing:-.035em;margin:28px 0 0;max-width:18em}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:8px 24px;padding:clamp(28px,6vh,64px) 0 clamp(16px,4vh,40px)}
 .place{font-size:15px;color:var(--quiet);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .temp{display:none}
