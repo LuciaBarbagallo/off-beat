@@ -1,6 +1,6 @@
 /* Off-beat service worker: keeps the app itself available offline.
    Weather is always fetched live and never cached. Bump VERSION when files change. */
-const VERSION = 'offbeat-v6';
+const VERSION = 'offbeat-v7';
 const SHELL = [
   './',
   './index.html',
@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
   // The page itself: try the network first so updates arrive, fall back to the saved copy offline.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, {cache: 'no-cache'})   /* always check GitHub for a newer page, ignoring the browser's 10-minute copy */
         .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html'))
     );
