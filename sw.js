@@ -1,6 +1,6 @@
 /* Off-beat service worker: keeps the app itself available offline.
    Weather is always fetched live and never cached. Bump VERSION when files change. */
-const VERSION = 'offbeat-v19';
+const VERSION = 'offbeat-v20';
 const SHELL = [
   './',
   './index.html',
