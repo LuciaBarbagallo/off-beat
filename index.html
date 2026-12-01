@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Off-beat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@300;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, immersive, unhurried; a soundtrack, not a dashboard
    IDEA: one continuous sky that runs down the page: weather at the top, mood in the middle, music at the bottom
@@ -44,11 +44,11 @@ a{color:var(--ink)}
 /* weather */
 .sky{position:relative;padding:22px 0 8px}
 @media(display-mode:standalone){.sky{padding-top:max(22px,env(safe-area-inset-top))}}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font:600 18px/1 Sora,sans-serif;letter-spacing:.01em;opacity:.92}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;flex-wrap:wrap}
+.brand{font:800 clamp(52px,15vw,104px)/.9 Sora,system-ui,sans-serif;letter-spacing:-.045em;margin:0;text-wrap:nowrap}
 .brand span{color:var(--glow);transition:color 1.8s}
-.today{font-size:14.5px;color:var(--quiet)}
-.hero{position:relative;display:grid;justify-items:center;text-align:center;padding:clamp(36px,9vh,84px) 0 clamp(28px,6vh,56px)}
+.today{font-size:14.5px;color:var(--quiet);padding-bottom:.6em}
+.hero{position:relative;display:grid;justify-items:center;text-align:center;padding:clamp(24px,6vh,64px) 0 clamp(28px,6vh,56px)}
 .art{position:absolute;top:clamp(8px,4vh,36px);left:50%;width:min(340px,80vw);aspect-ratio:1;transform:translateX(-50%);pointer-events:none;z-index:0}
 .art svg{width:100%;height:100%;overflow:visible}
 .hero>div:first-child{position:relative;z-index:1;display:grid;justify-items:center}
@@ -129,7 +129,7 @@ footer p{margin:0 0 6px}
 <header class="sky" id="sky">
   <div class="wrap">
     <div class="top">
-      <div class="brand" aria-label="Off-beat">Off<span>-</span>beat</div>
+      <h1 class="brand">Off<span>-</span>beat</h1>
       <div class="today" id="today"></div>
     </div>
     <div class="hero">
