@@ -42,13 +42,23 @@ a{color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* weather */
-/* two faint suns turning slowly behind everything */
-.suns{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.sun{position:absolute;color:var(--glow);transition:color 1.8s}
-.sun svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
-.sun.one{width:min(560px,130vw);aspect-ratio:1;top:max(-180px,-30vw);right:max(-200px,-38vw);opacity:.13;transform:rotate(12deg);animation:turn 140s linear infinite}
-.sun.two{width:min(420px,100vw);aspect-ratio:1;bottom:-120px;left:max(-170px,-34vw);opacity:.08;transform:rotate(-20deg);animation:turn 180s linear infinite reverse}
-@keyframes turn{from{rotate:0deg}to{rotate:360deg}}
+/* drifting bubbles: soft gradient spheres that float across and pop now and then.
+   Bigger and blurrier = closer; smaller and sharper = further away. */
+.bubbles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bubble{position:absolute;top:0;left:0;width:var(--size);aspect-ratio:1;border-radius:50%;opacity:0;will-change:transform,opacity;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75) 0,rgba(255,255,255,0) var(--shine)),
+             radial-gradient(circle at 50% 50%,var(--ca) 0,var(--cb) var(--mid),transparent var(--edge));
+  transform:translate(var(--x0),var(--y0));animation:drift var(--dur) linear infinite;animation-delay:var(--delay)}
+.bubble::after{content:"";position:absolute;inset:6%;border-radius:50%;border:2px solid var(--ca);opacity:0;animation:popring var(--dur) linear infinite;animation-delay:var(--delay)}
+@keyframes drift{
+  0%{transform:translate(var(--x0),var(--y0)) scale(.85);opacity:0}
+  8%{opacity:var(--o)}
+  50%{transform:translate(var(--xm),var(--ym)) scale(1)}
+  88%{transform:translate(var(--x1),var(--y1)) scale(1);opacity:var(--o)}
+  93%{transform:translate(var(--x1),var(--y1)) scale(1.3);opacity:var(--o2)}
+  97%,100%{transform:translate(var(--x1),var(--y1)) scale(1.75);opacity:0}}
+@keyframes popring{0%,88%{opacity:0;transform:scale(.8)}91%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+@media(prefers-reduced-motion:reduce){.bubble{opacity:var(--o)}.bubble::after{display:none}}
 .sky,main,footer{position:relative;z-index:1}
 .sky{position:relative;padding:22px 0 8px}
 @media(display-mode:standalone){.sky{padding-top:max(22px,env(safe-area-inset-top))}}
@@ -181,9 +191,6 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opac
 @keyframes slice{0%,90%{opacity:0;transform:none;clip-path:inset(0)}91%{opacity:.9;transform:translateX(-6px);clip-path:inset(12% 0 58% 0)}93%{opacity:.9;transform:translateX(7px);clip-path:inset(54% 0 18% 0)}95%{opacity:.8;transform:translateX(-3px);clip-path:inset(30% 0 44% 0)}97%,100%{opacity:0;transform:none;clip-path:inset(0)}}
 .temp{text-shadow:-2px 0 rgba(255,43,214,.7),2px 0 rgba(59,240,255,.7)}
 
-/* suns with a split edge */
-.sun svg{filter:drop-shadow(5px 0 0 rgba(255,43,214,.9)) drop-shadow(-5px 0 0 rgba(59,240,255,.9))}
-.sun.one{opacity:.2}.sun.two{opacity:.14}
 
 /* readable panels over the noise */
 .sky .hero>div:first-child{background:radial-gradient(closest-side,rgba(14,6,48,.55),transparent);padding:10px 24px;border-radius:28px}
@@ -211,7 +218,7 @@ details.taste{border-color:var(--edge)}
 </head>
 <body>
 <div class="glitch" aria-hidden="true"><i class="band b1"></i><i class="band b2"></i><i class="band b3"></i><i class="band b4"></i><i class="band b5"></i><i class="band b6"></i><i class="bars top"></i><i class="bars bottom"></i></div>
-<div class="suns" aria-hidden="true"><div class="sun one"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="44"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(0 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(30 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(60 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(90 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(120 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(150 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(180 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(210 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(240 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(270 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(300 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(330 100 100)"/></svg></div><div class="sun two"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="44"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(0 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(30 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(60 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(90 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(120 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(150 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(180 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(210 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(240 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(270 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(300 100 100)"/><line x1="100" y1="14" x2="100" y2="40" transform="rotate(330 100 100)"/></svg></div></div>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
 <header class="sky" id="sky">
   <div class="wrap">
     <div class="top">
@@ -659,6 +666,28 @@ $('moodText').addEventListener('input', () => {
   $('moodMatch').innerHTML = 'Sounds like <b>' + esc(r.mood) + '</b>. We\'ve picked it for you.';
 });
 $('moodText').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('moodText').blur(); } });
+
+/* ---------- Bubbles ---------- */
+{
+  const C = ['#ff2bd6','#3bf0ff','#b6ff3b','#3a1cff','#ff4a5c','#ffe34d','#9b5cff'];
+  const B = [ /* size px, nearness 0 (far) to 1 (close), start x vw, start y vh, travel x vw, travel y vh, seconds */
+    [260, .95, -30, 70, 120, -40, 46], [90, .2, 10, 95, 70, -60, 38], [180, .7, 60, 110, -80, -55, 52],
+    [60, .1, 80, 30, -60, 40, 34], [340, 1, 20, 120, 90, -70, 64], [120, .4, -20, 20, 110, 35, 42],
+    [70, .15, 40, 60, 40, -50, 30], [220, .8, 100, 50, -120, -20, 58], [100, .3, 5, 45, 80, 30, 36]];
+  $('bubbles').innerHTML = B.map(([size, near, x, y, dx, dy, dur], i) => {
+    const ca = C[i % C.length], cb = C[(i + 3) % C.length];
+    const o = 0.72 - near * 0.24, wave = (i % 2 ? 1 : -1) * (6 + i);
+    const st = [
+      `--size:${size}px`, `--ca:${ca}`, `--cb:${cb}99`,
+      `--mid:${Math.round(38 + near * 8)}%`, `--edge:${Math.round(58 + near * 14)}%`, `--shine:${Math.round(22 - near * 8)}%`,
+      `--o:${o.toFixed(2)}`, `--o2:${(o * 0.7).toFixed(2)}`,
+      `--x0:${x}vw`, `--y0:${y}vh`, `--xm:${x + dx / 2}vw`, `--ym:${y + dy / 2 + wave}vh`, `--x1:${x + dx}vw`, `--y1:${y + dy}vh`,
+      `--dur:${dur}s`, `--delay:${-(i * 7.3 % dur).toFixed(1)}s`,
+      `filter:blur(${(near * 10).toFixed(1)}px)`
+    ].join(';');
+    return `<span class="bubble" style="${st}"></span>`;
+  }).join('');
+}
 
 /* ---------- Install as an app ---------- */
 const standalone = IN_APP;
