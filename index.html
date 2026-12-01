@@ -678,7 +678,7 @@ $('moodText').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.p
     const ca = C[i % C.length], cb = C[(i + 3) % C.length];
     const o = 0.72 - near * 0.24, wave = (i % 2 ? 1 : -1) * (6 + i);
     const st = [
-      `--size:${size}px`, `--ca:${ca}`, `--cb:${cb}99`,
+      `--size:${Math.round(size * 1.8)}px`,   /* bubbles drawn at 1.8x their base size */ `--ca:${ca}`, `--cb:${cb}99`,
       `--mid:${Math.round(38 + near * 8)}%`, `--edge:${Math.round(58 + near * 14)}%`, `--shine:${Math.round(22 - near * 8)}%`,
       `--o:${o.toFixed(2)}`, `--o2:${(o * 0.7).toFixed(2)}`,
       `--x0:${x}vw`, `--y0:${y}vh`, `--xm:${x + dx / 2}vw`, `--ym:${y + dy / 2 + wave}vh`, `--x1:${x + dx}vw`, `--y1:${y + dy}vh`,
