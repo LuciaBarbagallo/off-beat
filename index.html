@@ -52,6 +52,11 @@ a{color:var(--rain)}
 .linkbtn{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:44px}
 .note{background:rgba(0,0,0,.28);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
 .retry{margin-top:14px}
+.howto{margin:0 0 14px;padding:12px 14px 12px 34px;background:rgba(0,0,0,.28);border-radius:12px;font-size:15px}
+.howto li{margin:2px 0}
+.noloc .hero{grid-template-columns:minmax(0,1fr)}
+.noloc .art,.noloc .temp{display:none}
+.noloc .line{margin-top:10px}
 .solid{font:700 16px/1 "Atkinson Hyperlegible",sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:0;background:#ffcf7a;color:#2a1a00;cursor:pointer}
 
 /* steps */
@@ -115,7 +120,8 @@ footer p{margin:0 0 6px}
         <p class="meta" id="meta"></p>
         <div class="note" id="note" hidden></div>
         <div class="retry" id="retryBox" hidden>
-          <button class="solid" id="retry" type="button">Try again</button>
+          <ol class="howto" id="howto" hidden></ol>
+          <button class="solid" id="retry" type="button">Turn on location</button>
         </div>
       </div>
       <div class="art" id="art" aria-hidden="true"></div>
@@ -281,6 +287,8 @@ function renderWeather(){
   const wx = state.wx;
   if (!wx) return;
   const W = WEATHER[wx.kind];
+  $('sky').classList.remove('noloc');
+  $('retryBox').hidden = true;
   $('sky').style.setProperty('--sky', wx.dark ? NIGHT_SKY : W.sky);
   $('place').textContent = wx.place;
   $('refresh').hidden = false;
@@ -353,33 +361,88 @@ function useSample(){
 }
 
 /* Location comes only from the phone (GPS where available). No typed town. */
-function locationOff(msg){
-  $('place').textContent = 'Location is off';
-  $('temp').textContent = '–';
-  $('line').textContent = msg;
+/* Location comes only from the phone (GPS where available). No typed town. */
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (UA.includes('Mac') && 'ontouchend' in document);
+const IS_ANDROID = /Android/.test(UA);
+const IN_APP = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+function howToAllow(){
+  if (IS_IOS) return [
+    'Open Settings, then Privacy & Security, then Location Services, and make sure it is on.',
+    'In the same list, tap Safari Websites and choose While Using the App.',
+    IN_APP ? 'Come back to Off-beat and tap Try again.' : 'Back in Safari, tap aA in the address bar, then Website Settings, then set Location to Allow.'
+  ];
+  if (IS_ANDROID) return IN_APP ? [
+    'Press and hold the Off-beat icon, then tap App info.',
+    'Tap Permissions, then Location, and choose Allow only while using the app.',
+    'Make sure Location is on in your quick settings, then tap Try again.'
+  ] : [
+    'Tap the icon to the left of the web address, then Permissions.',
+    'Set Location to Allow.',
+    'Make sure Location is on in your quick settings, then tap Try again.'
+  ];
+  return ['Click the icon to the left of the web address and allow Location for this site, then try again.'];
+}
+
+/* blocked = permission denied; nofix = allowed, but the phone returned no position */
+function showLocationState(kind){
+  const W = {
+    blocked: {place:'Location is blocked for Off-beat', line:'Allow location to see today\'s forecast.', btn:'Try again'},
+    nofix:   {place:'Couldn\'t find you just now', line:'Your phone didn\'t return a position. Check Location is on, then try again.', btn:'Try again'}
+  }[kind];
+  $('sky').classList.add('noloc');
+  $('place').textContent = W.place;
+  $('line').textContent = W.line;
   $('meta').textContent = 'You can still choose music below.';
   $('art').innerHTML = '';
   $('note').hidden = true;
   $('refresh').hidden = true;
+  $('retry').textContent = W.btn;
+  const steps = kind === 'blocked' ? howToAllow() : [];
+  $('howto').innerHTML = steps.map(t => '<li>' + esc(t) + '</li>').join('');
+  $('howto').hidden = !steps.length;
   $('retryBox').hidden = false;
 }
 
-function locate(){
+function getPosition(highAccuracy){
+  return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no,
+    highAccuracy ? {enableHighAccuracy:true, timeout:12000, maximumAge:600000}
+                 : {enableHighAccuracy:false, timeout:20000, maximumAge:3600000}));
+}
+
+async function permissionState(){
+  try { return (await navigator.permissions.query({name:'geolocation'})).state; } catch(e){ return null; }
+}
+
+/* If the person allows location in settings while the app is open, pick it up straight away. */
+let watchingPermission = false;
+async function watchPermission(){
+  if (watchingPermission) return;
+  try {
+    const st = await navigator.permissions.query({name:'geolocation'});
+    watchingPermission = true;
+    st.onchange = () => { if (st.state === 'granted') locate(true); };
+  } catch(e){}
+}
+
+async function locate(fromTap){
   $('retryBox').hidden = true;
-  if (!('geolocation' in navigator)){ locationOff('This browser can\'t share your location.'); return; }
+  if (!('geolocation' in navigator)){ showLocationState('nofix'); $('line').textContent = 'This browser can\'t share your location.'; return; }
+  watchPermission();
+  const perm = await permissionState();
+  if (perm === 'denied'){ showLocationState('blocked'); return; }
   $('place').textContent = 'Finding you…';
-  $('line').textContent = 'Asking for your location';
-  navigator.geolocation.getCurrentPosition(
-    async pos => {
-      try { await loadForecast(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), 'Near you'); }
-      catch(e){ useSample(); }
-    },
-    err => {
-      if (err && err.code === 1) locationOff('Allow location for Off-beat in your phone\'s settings to see your weather.');
-      else locationOff('We couldn\'t find your location just now.');
-    },
-    {enableHighAccuracy:true, timeout:15000, maximumAge:600000}
-  );
+  $('line').textContent = perm === 'granted' ? 'Getting your local forecast' : 'Your phone will ask to share your location';
+  let pos = null;
+  try { pos = await getPosition(true); }
+  catch(err){
+    if (err && err.code === 1){ showLocationState('blocked'); return; }
+    try { pos = await getPosition(false); }            /* GPS slow indoors: try a quicker, rougher fix */
+    catch(err2){ showLocationState(err2 && err2.code === 1 ? 'blocked' : 'nofix'); return; }
+  }
+  try { await loadForecast(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), 'Near you'); }
+  catch(e){ useSample(); }
 }
 
 /* ---------- Events ---------- */
@@ -389,15 +452,13 @@ document.addEventListener('click', ev => {
   if (b.dataset.mood){ state.mood = state.mood === b.dataset.mood ? null : b.dataset.mood; store.set('mood', state.mood); renderAll(); document.querySelector(`[data-mood="${CSS.escape(b.dataset.mood)}"]`).focus(); }
   else if (b.dataset.intent){ state.intent = b.dataset.intent; store.set('intent', state.intent); renderAll(); document.querySelector(`[data-intent="${b.dataset.intent}"]`).focus(); }
   else if (b.dataset.genre){ const g = b.dataset.genre; state.genres = state.genres.includes(g) ? state.genres.filter(x => x !== g) : state.genres.concat(g); store.set('genres', state.genres); renderAll(); document.querySelector(`[data-genre="${CSS.escape(g)}"]`).focus(); }
-  else if (b.id === 'refresh' || b.id === 'retry'){ locate(); }
+  else if (b.id === 'refresh' || b.id === 'retry'){ locate(true); }
 });
 /* ---------- Install as an app ---------- */
-const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const standalone = IN_APP;
 let installEvent = null;
 if (!standalone){
-  const ua = navigator.userAgent || '';
-  const iOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes('Mac') && 'ontouchend' in document);
-  if (iOS){
+  if (IS_IOS){
     $('installText').textContent = 'To use Off-beat like an app: tap the Share button in Safari, then "Add to Home Screen".';
     $('installBox').hidden = false;
   }
