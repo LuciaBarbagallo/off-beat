@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Off-beat</title>
 <meta name="description" content="A soundtrack for today's weather and how you feel.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b2350">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Off-beat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +86,10 @@ details.taste .chips{padding:4px 0 16px}
 .empty{padding:18px;border:2px dashed var(--line);border-radius:16px;color:var(--quiet)}
 footer{border-top:1px solid var(--line);margin-top:24px;padding:18px 0 32px;color:var(--quiet);font-size:14.5px}
 footer p{margin:0 0 6px}
+.install{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px;color:var(--ink)}
+.install p{margin:0 0 10px;font-size:15.5px}
+/* standalone app: keep content clear of the notch and home bar */
+@media(display-mode:standalone){.sky{padding-top:max(20px,env(safe-area-inset-top))}footer{padding-bottom:max(32px,env(safe-area-inset-bottom))}}
 
 @media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) 120px}.art{max-width:120px}.intents{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -139,6 +151,10 @@ footer p{margin:0 0 6px}
 </main>
 
 <footer class="wrap">
+  <div class="install" id="installBox" hidden>
+    <p id="installText">Add Off-beat to your home screen to open it like an app.</p>
+    <button class="solid" id="installBtn" type="button" hidden>Install Off-beat</button>
+  </div>
   <p>Off-beat is a wellbeing companion, not a medical tool. If low mood is affecting your daily life, talk to your GP.</p>
   <p>Your location is used once to fetch the forecast and is never stored. Your choices stay on this device.</p>
   <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Playlists open in Spotify or Apple Music.</p>
@@ -275,7 +291,7 @@ function renderWeather(){
   if (wx.sunrise) bits.push(`Light from ${wx.sunrise} to ${wx.sunset}`);
   $('meta').textContent = bits.join(' · ');
   $('art').innerHTML = drawArt(wx.kind, wx.dark);
-  if (wx.sample){ $('note').hidden = false; $('note').textContent = 'Live weather isn\'t reachable here, so this is a sample forecast.'; }
+  if (wx.sample){ $('note').hidden = false; $('note').textContent = navigator.onLine === false ? 'You\'re offline, so this is a sample forecast. Your music choices still work.' : 'Live weather isn\'t reachable here, so this is a sample forecast.'; }
   else $('note').hidden = true;
 }
 
@@ -375,6 +391,33 @@ document.addEventListener('click', ev => {
   else if (b.dataset.genre){ const g = b.dataset.genre; state.genres = state.genres.includes(g) ? state.genres.filter(x => x !== g) : state.genres.concat(g); store.set('genres', state.genres); renderAll(); document.querySelector(`[data-genre="${CSS.escape(g)}"]`).focus(); }
   else if (b.id === 'refresh' || b.id === 'retry'){ locate(); }
 });
+/* ---------- Install as an app ---------- */
+const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+let installEvent = null;
+if (!standalone){
+  const ua = navigator.userAgent || '';
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes('Mac') && 'ontouchend' in document);
+  if (iOS){
+    $('installText').textContent = 'To use Off-beat like an app: tap the Share button in Safari, then "Add to Home Screen".';
+    $('installBox').hidden = false;
+  }
+  window.addEventListener('beforeinstallprompt', ev => {
+    ev.preventDefault(); installEvent = ev;
+    $('installBox').hidden = false; $('installBtn').hidden = false;
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch(e){}
+    installEvent = null; $('installBox').hidden = true;
+  });
+}
+window.addEventListener('appinstalled', () => { $('installBox').hidden = true; });
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
 renderToday();
 renderAll();
 locate();
